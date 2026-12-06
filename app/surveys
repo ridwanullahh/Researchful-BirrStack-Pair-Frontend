@@ -1,0 +1,593 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><!-- BismiLLAH: BirrStack fleet runtime — config, seam, and the area's client session guard. --><script src="/app-config.js"></script><script src="/fleet-seam.js"></script><script>
+      // Client session guard (static tier): the frontmatter gates are neutralized
+      // for the pure-static build; THIS guard owns the routing here. The node
+      // tier keeps its server-side gates (the seam sleeps without app-config.js).
+      window.__RF_GUARD_ROLE__ = 'user';
+      (function () {
+        function run() {
+          if (!window.__RF_SEAM__ || !window.__RF_SEAM__.onStaticTier) return;
+          window.__RF_SEAM__.me().then(function (s) {
+            window.__RF_SESSION__ = s;
+            try { document.dispatchEvent(new CustomEvent('rf:session-ready', { detail: s })); } catch (e) {}
+            if (!s) { window.__RF_SEAM__.redirectToSignin('session-expired'); return; }
+            if (window.__RF_GUARD_ROLE__ === 'admin' && s.user && s.user.role !== 'admin') { location.href = '/app'; return; }
+            try { document.documentElement.setAttribute('data-authed', '1'); } catch (e) {}
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+      })();
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title>Surveys — Researchful</title><meta name="theme-color" content="#05B34D"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Researchful"><script src="/rf-ui.js"></script><script>
+      // Theme bootstrap — apply before paint to avoid flash
+      (function() {
+        try {
+          var stored = localStorage.getItem('rf-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.BifG4QPv.css">
+<link rel="stylesheet" href="/_astro/index.3HsIDhXW.css">
+<link rel="stylesheet" href="/_astro/index.CbOgfKPo.css">
+<link rel="stylesheet" href="/_astro/index.Cfirs0w1.css">
+<link rel="stylesheet" href="/_astro/index.fhnuR-8p.css"><script type="module" src="/_astro/hoisted.LiG4zCey.js"></script></head> <body class="app-body" data-user-id="" data-project-id=""> <header class="app-header safe-top"> <div class="header-inner"> <div class="header-left"> <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg> </button> <h1 class="header-title">Surveys</h1> <div class="project-selector-v2" id="project-selector" data-astro-cid-wkts5xm6> <button type="button" class="ps2-toggle" id="project-selector-toggle" aria-label="Switch project" aria-expanded="false" data-astro-cid-wkts5xm6> <span class="ps2-toggle-icon" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> </span> <span class="ps2-toggle-text" data-astro-cid-wkts5xm6> <span class="ps2-toggle-label" data-astro-cid-wkts5xm6></span> <span class="ps2-toggle-sub" data-astro-cid-wkts5xm6>0 projects</span> </span> <svg class="ps2-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> </button> <div class="ps2-dropdown" id="project-selector-dropdown" hidden data-astro-cid-wkts5xm6> <div class="ps2-search" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" data-astro-cid-wkts5xm6></circle><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> <input type="text" id="project-selector-search-input" placeholder="Search projects..." data-astro-cid-wkts5xm6> </div> <div class="ps2-list" id="project-selector-list" data-astro-cid-wkts5xm6>  </div> <div class="ps2-footer" data-astro-cid-wkts5xm6> <a href="/app/projects/new" class="ps2-new-btn" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> <span data-astro-cid-wkts5xm6>New project</span> </a> </div> </div> </div> <script>
+  (function() {
+    var toggle = document.getElementById('project-selector-toggle');
+    var dropdown = document.getElementById('project-selector-dropdown');
+    var search = document.getElementById('project-selector-search-input');
+    var items = document.querySelectorAll('.ps2-item');
+
+    if (!toggle || !dropdown) return;
+
+    function open() {
+      dropdown.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      if (search) setTimeout(function() { search.focus(); }, 50);
+    }
+    function close() {
+      dropdown.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function toggleDropdown(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (dropdown.hidden) open(); else close();
+    }
+
+    toggle.onclick = toggleDropdown;
+
+    document.addEventListener('click', function(e) {
+      if (!e.target || !e.target.closest || !e.target.closest('#project-selector')) close();
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
+
+    if (search) {
+      search.addEventListener('input', function() {
+        var q = search.value.toLowerCase();
+        items.forEach(function(item) {
+          var title = (item.getAttribute('data-title') || '').toLowerCase();
+          var topic = (item.getAttribute('data-topic') || '').toLowerCase();
+          item.style.display = (title.includes(q) || topic.includes(q)) ? '' : 'none';
+        });
+      });
+      search.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var firstVisible = Array.from(items).find(function(i) { return i.style.display !== 'none'; });
+          if (firstVisible) firstVisible.click();
+        }
+      });
+    }
+
+    // Switch project — preserves ?project= on ALL pages by rewriting current URL
+    items.forEach(function(item) {
+      item.addEventListener('click', function() {
+        var projectId = item.getAttribute('data-project-id');
+        var projectTitle = item.getAttribute('data-project-title');
+        if (!projectId) return;
+
+        try { localStorage.setItem('rf-current-project', projectId); } catch(e) {}
+        var labelEl = document.querySelector('.ps2-toggle-label');
+        if (labelEl) labelEl.textContent = projectTitle || 'Project';
+
+        // Rewrite the URL: replace any existing ?project=... and keep the rest of the path
+        var url = new URL(window.location.href);
+        url.searchParams.set('project', projectId);
+        var path = url.pathname;
+        // For app pages, stay on the same page, just update the project param
+        if (path === '/app' || path === '/app/' || path === '/app/flow' || path.indexOf('/app/steps/') === 0 || path.indexOf('/app/sources') === 0 || path.indexOf('/app/write') === 0 || path.indexOf('/app/data') === 0 || path.indexOf('/app/review') === 0) {
+          window.location.href = url.toString();
+        } else {
+          // For other pages, go to the project's current step (not the flow index)
+          // This ensures the user lands on the last step they were working on
+          window.location.href = '/app/flow?project=' + encodeURIComponent(projectId);
+        }
+      });
+    });
+  })();
+</script>  </div> <div class="header-actions"> <span class="status-dot online" id="status-dot" aria-label="Online" title="Online"></span> <button class="icon-btn theme-toggle" aria-label="Toggle theme" data-theme-toggle> <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"></circle><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> </button> <button type="button" class="avatar-btn" id="user-menu-toggle" data-user-menu-toggle aria-label="Open user menu" aria-haspopup="menu" aria-expanded="false"> <span class="avatar-initials">G</span> <svg class="avatar-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> </div> </div> </header> <!-- Sidebar overlay (mobile) --> <div class="sidebar-overlay" id="sidebar-overlay" hidden></div> <!-- Collapsible sidebar --> <aside class="app-sidebar" id="app-sidebar" aria-label="Main menu" data-open="false"> <div class="sidebar-head"> <div class="platform-switcher" id="platform-switcher"> <button type="button" class="ps-toggle sidebar-brand" id="platform-switcher-toggle" aria-label="Switch platform" aria-expanded="false" aria-haspopup="menu" aria-controls="platform-switcher-dropdown"> <svg width="28" height="28" viewBox="0 0 24 24" fill="none"> <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#05B34D" stroke-width="1.5" stroke-linejoin="round"></path> <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#05B34D" stroke-width="1.5" stroke-linejoin="round"></path> </svg> <span>Researchful <span class="brand-app-suffix">· Flow</span></span> <svg class="ps-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> <div class="ps-dropdown" id="platform-switcher-dropdown" hidden role="menu" aria-label="Switch platform"> <a href="/app" class="ps-item ${inferredApp === 'home' || inferredApp === 'flow' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchFlow</strong><span>8-step research management</span></div> </a> <a href="/app/lib" class="ps-item ${inferredApp === 'lib' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchLib</strong><span>Paper library & discovery</span></div> </a> <a href="/app/lounge" class="ps-item ${inferredApp === 'lounge' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchLounge</strong><span>Researcher social platform</span></div> </a> <a href="/app/lab" class="ps-item ${inferredApp === 'lab' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>Research Lab</strong><span>Digital lab management</span></div> </a> </div> </div> <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="sidebar-section"> <div class="sidebar-section-title">Current project</div> <div class="sidebar-current-project"> <div class="scp-title"></div> <div class="scp-stage">Stage: Topic</div> </div> </div> <nav class="sidebar-nav"> <a href="/app" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Home</span> </a> <a href="/app/flow?project=" class="sidebar-nav-item active"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Flow (Research)</span> </a> <a href="/app/lib" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> <span>Lib (Papers)</span> </a> <a href="/app/lounge" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Lounge (Social)</span> </a> <a href="/app/lab" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Lab (Tools)</span> </a> </nav> <div class="sidebar-section"> <div class="sidebar-section-title">Tools</div> <nav class="sidebar-nav"> <!-- Sources Library --> <a href="/app/sources?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M13 3v5h5M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>Sources Library</span> </a> <!-- Surveys mega menu --> <div class="sidebar-mega-menu" id="surveys-mega-menu"> <button type="button" class="sidebar-nav-item mega-menu-toggle" id="surveys-mega-toggle"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Surveys</span> <svg class="mega-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> <div class="mega-menu-content" id="surveys-mega-content" hidden> <a href="/app/data/instrument?project=" class="mega-menu-item"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> <span>Survey Builder</span> </a> <a href="/app/surveys?project=" class="mega-menu-item"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>All Surveys</span> </a> </div> </div> <a href="/app/data?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Dataset Manager</span> </a> <a href="/app/data/analyze?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Run Analysis</span> </a> <a href="/app/research-sessions?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> <span>Research Sessions</span> </a> <a href="/app/collab?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Collaboration</span> </a> <a href="/app/milestones?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Milestones</span> </a> </nav> </div> <div class="sidebar-section"> <div class="sidebar-section-title">Project steps</div> <nav class="sidebar-nav sidebar-steps"> <a href="/app/steps/topic?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">1</span>  <span>Topic</span> </a><a href="/app/steps/research?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">2</span>  <span>Research</span> </a><a href="/app/steps/data?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">3</span>  <span>Data</span> </a><a href="/app/steps/writing?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">4</span>  <span>Writing</span> </a><a href="/app/steps/submission?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">5</span>  <span>Submit</span> </a> </nav> </div>  <div class="sidebar-footer"> <a href="/app/projects" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>My Projects</span> </a> <a href="/app/notifications" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Notifications</span> </a> <a href="/app/settings" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"></circle><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Settings</span> </a> <a href="/app/milestones" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Milestones</span> </a> </div> </aside> <main class="app-content ">  <div class="surveys-page" data-astro-cid-ifrgt24k> <div class="surveys-header" data-astro-cid-ifrgt24k> <div data-astro-cid-ifrgt24k> <h2 data-astro-cid-ifrgt24k>Surveys</h2> <p class="subtitle" data-astro-cid-ifrgt24k>0 surveys for <strong data-astro-cid-ifrgt24k></strong></p> </div> <a href="/app/data/instrument?project=" class="btn btn-primary btn-sm" data-astro-cid-ifrgt24k> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-ifrgt24k><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-ifrgt24k></path></svg>
+New survey
+</a> </div> <div class="empty-state" data-astro-cid-ifrgt24k> <svg width="64" height="64" viewBox="0 0 24 24" fill="none" data-astro-cid-ifrgt24k><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-ifrgt24k></path></svg> <h3 data-astro-cid-ifrgt24k>No surveys yet</h3> <p data-astro-cid-ifrgt24k>Create a survey to collect data from respondents. Share the link, collect responses, and import them as a dataset for analysis.</p> <a href="/app/data/instrument?project=" class="btn btn-primary" data-astro-cid-ifrgt24k>Create survey</a> </div> </div>  </main> <a href="/app/data/instrument?project=" class="fab" aria-label="New survey"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> <span class="fab-label">New survey</span> </a> <!-- Dual bottom navigation: step nav row on TOP (only in Flow project context), general nav row on BOTTOM --> <nav class="bottom-nav safe-bottom" aria-label="Primary navigation"> <div class="bottom-nav-row step-nav-row"> <a href="/app/steps/topic?project=" class="step-tab  "> <span class="step-tab-num">1</span> <span class="step-tab-label">Topic</span> </a><a href="/app/steps/research?project=" class="step-tab  "> <span class="step-tab-num">2</span> <span class="step-tab-label">Research</span> </a><a href="/app/steps/data?project=" class="step-tab  "> <span class="step-tab-num">3</span> <span class="step-tab-label">Data</span> </a><a href="/app/steps/writing?project=" class="step-tab  "> <span class="step-tab-num">4</span> <span class="step-tab-label">Writing</span> </a><a href="/app/steps/submission?project=" class="step-tab  "> <span class="step-tab-num">5</span> <span class="step-tab-label">Submit</span> </a> </div> <!-- General nav — 5-app nav shown in Flow context, simplified nav for other apps --> <div class="bottom-nav-row general-nav" data-current-app="flow"> <a href="/app" class="tab-item app-home " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Home</span> </a><a href="/app/flow?project=" class="tab-item app-flow active" style="--app-color: var(--color-primary)"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Flow</span> </a><a href="/app/lib" class="tab-item app-lib " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> <span>Lib</span> </a><a href="/app/lounge" class="tab-item app-lounge " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Lounge</span> </a><a href="/app/lab" class="tab-item app-lab " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Lab</span> </a> </div> </nav> <script>
+      // Theme toggle
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        try { localStorage.setItem('rf-theme', next); } catch (e) {}
+        fetch('/api/preferences/theme', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: next }) }).catch(() => {});
+      });
+
+      // Sidebar toggle — mobile
+      (function() {
+        const sidebar = document.getElementById('app-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const toggle = document.getElementById('sidebar-toggle');
+        const close = document.getElementById('sidebar-close');
+        if (!sidebar || !overlay || !toggle) return;
+
+        function openSidebar() {
+          sidebar.setAttribute('data-open', 'true');
+          sidebar.classList.add('open');
+          overlay.hidden = false;
+          document.body.style.overflow = 'hidden';
+        }
+        function closeSidebar() {
+          sidebar.setAttribute('data-open', 'false');
+          sidebar.classList.remove('open');
+          overlay.hidden = true;
+          document.body.style.overflow = '';
+        }
+        toggle.addEventListener('click', openSidebar);
+        close?.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
+        // Auto-close on nav click (mobile)
+        sidebar.querySelectorAll('a').forEach(a => {
+          a.addEventListener('click', () => { if (window.innerWidth < 1024) closeSidebar(); });
+        });
+      })();
+
+      // Online/offline status dot
+      (function() {
+        const dot = document.getElementById('status-dot');
+        if (!dot) return;
+        function updateStatus() {
+          if (navigator.onLine) {
+            dot.className = 'status-dot online';
+            dot.title = 'Online';
+          } else {
+            dot.className = 'status-dot offline';
+            dot.title = 'Offline — changes will sync when connected';
+            window.rf?.toast('You are offline. Changes will sync when connected.', 'warning');
+          }
+        }
+        window.addEventListener('online', () => { updateStatus(); window.rf?.toast('Back online', 'success'); });
+        window.addEventListener('offline', updateStatus);
+        updateStatus();
+      })();
+
+      // Service worker registration (PWA)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      // Persist current project ID to localStorage on every page load
+      (function() {
+        const projectId = document.body.getAttribute('data-project-id');
+        if (projectId) {
+          try { localStorage.setItem('rf-current-project', projectId); } catch (e) {}
+        }
+      })();
+
+      // Mega menu toggle (Surveys)
+      (function() {
+        var toggle = document.getElementById('surveys-mega-toggle');
+        var content = document.getElementById('surveys-mega-content');
+        if (!toggle || !content) return;
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          e.preventDefault();
+          content.hidden = !content.hidden;
+          toggle.classList.toggle('open');
+        });
+        // Close when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!e.target || !e.target.closest || !e.target.closest('#surveys-mega-menu')) {
+            content.hidden = true;
+            toggle.classList.remove('open');
+          }
+        });
+      })();
+
+      // Platform switcher toggle
+      (function() {
+        var switcher = document.getElementById('platform-switcher');
+        var toggle = document.getElementById('platform-switcher-toggle');
+        var dropdown = document.getElementById('platform-switcher-dropdown');
+        if (!switcher || !toggle || !dropdown) return;
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          e.preventDefault();
+          var isOpen = !dropdown.hidden;
+          dropdown.hidden = isOpen;
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          var chevron = toggle.querySelector('.ps-chevron');
+          if (chevron) chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+        function close() {
+          dropdown.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          var chevron = toggle.querySelector('.ps-chevron');
+          if (chevron) chevron.style.transform = '';
+        }
+        document.addEventListener('click', function(e) {
+          if (!dropdown.hidden && !e.target.closest('#platform-switcher')) close();
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && !dropdown.hidden) close();
+        });
+      })();
+    </script> <div class="user-menu-backdrop" data-user-menu-backdrop hidden data-astro-cid-guvym5dx></div> <aside class="user-menu" data-user-menu role="dialog" aria-modal="false" aria-label="User menu" hidden data-astro-cid-guvym5dx> <!-- Identity block --> <div class="um-identity" data-astro-cid-guvym5dx> <div class="um-avatar" aria-hidden="true" data-astro-cid-guvym5dx> <span data-astro-cid-guvym5dx>G</span> </div> <div class="um-id-body" data-astro-cid-guvym5dx> <span class="um-name" data-astro-cid-guvym5dx>Guest</span>  </div> </div> <!-- Wallet balance row — shown only when walletBalance prop is provided. --> <a href="/app/billing" class="um-wallet-row" data-um-link data-astro-cid-guvym5dx> <div class="um-wallet-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5M18 12a2 2 0 100 4h3v-4h-3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </div> <div class="um-wallet-body" data-astro-cid-guvym5dx> <span class="um-wallet-label" data-astro-cid-guvym5dx>Wallet balance</span> <span class="um-wallet-hint" data-astro-cid-guvym5dx>Top up for pay-as-you-go usage</span> </div> <span class="um-wallet-amount" data-astro-cid-guvym5dx>$0.00</span> <svg class="um-wallet-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> <!-- Platform switcher strip --> <div class="um-platforms" role="tablist" aria-label="Switch platform" data-astro-cid-guvym5dx> <a href="/app" class="um-platform is-current" role="tab" aria-selected="true" title="ResearchFlow" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path><circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle></svg>    <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchFlow</span> </a><a href="/app/lib" class="um-platform " role="tab" aria-selected="false" title="ResearchLib" data-astro-cid-guvym5dx>  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 19V5l8-2v16M12 5l8 2v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>   <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLib</span> </a><a href="/app/lounge" class="um-platform " role="tab" aria-selected="false" title="ResearchLounge" data-astro-cid-guvym5dx>   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><circle cx="17" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M3 20c0-3 3-5 6-5s6 2 6 5M14 20c0-2 2-3.5 4-3.5s4 1.5 4 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>  <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLounge</span> </a><a href="/app/lab" class="um-platform " role="tab" aria-selected="false" title="ResearchLab" data-astro-cid-guvym5dx>    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M9 3v6M15 3v6M9 9h6M7 9v8a4 4 0 004 4h2a4 4 0 004-4V9M11 13v4M13 13v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLab</span> </a> </div> <!-- Quick links --> <nav class="um-links" aria-label="User actions" data-astro-cid-guvym5dx> <a href="/app" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect></svg>         </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Dashboard</span> <span class="um-link-hint" data-astro-cid-guvym5dx>All platforms</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/projects" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2v11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>   </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Projects</span> <span class="um-link-hint" data-astro-cid-guvym5dx>ResearchFlow projects</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/notifications" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>     </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Notifications</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Mentions and updates</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/settings" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>    </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Account Settings</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Email, password, theme</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> </nav> <!-- Theme toggle row --> <div class="um-theme-row" data-astro-cid-guvym5dx> <span class="um-theme-label" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle> <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path> </svg> <span data-astro-cid-guvym5dx>Theme</span> </span> <div class="um-theme-toggle" role="group" aria-label="Theme" data-astro-cid-guvym5dx> <button type="button" class="um-theme-btn" data-um-theme="light" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Light</span> </button> <button type="button" class="um-theme-btn" data-um-theme="dark" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Dark</span> </button> </div> </div> <!-- Sign out --> <form method="POST" action="/api/auth/signout" class="um-signout-form" data-astro-cid-guvym5dx> <button type="submit" class="um-signout" data-um-link data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Sign out</span> </button> </form> </aside> <script>
+  (function () {
+    var toggle = document.querySelector('[data-user-menu-toggle]');
+    var menu = document.querySelector('[data-user-menu]');
+    var backdrop = document.querySelector('[data-user-menu-backdrop]');
+    if (!toggle || !menu || !backdrop) return;
+
+    var isOpen = false;
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      menu.hidden = false;
+      backdrop.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(function () {
+        menu.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+    }
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      menu.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      toggle.setAttribute('aria-expanded', 'false');
+      setTimeout(function () {
+        menu.hidden = true;
+        backdrop.hidden = true;
+      }, 180);
+    }
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isOpen) close(); else open();
+    });
+    backdrop.addEventListener('click', close);
+    document.addEventListener('click', function (e) {
+      if (!isOpen) return;
+      if (menu.contains(e.target) || toggle.contains(e.target)) return;
+      close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) close();
+    });
+    // Close when any internal link is clicked (so navigation feels snappy)
+    menu.querySelectorAll('[data-um-link]').forEach(function (el) {
+      el.addEventListener('click', function () { setTimeout(close, 60); });
+    });
+    // Theme toggle inside menu — keep in sync with the page toggle
+    var themeBtns = menu.querySelectorAll('[data-um-theme]');
+    function syncThemeBtns() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      themeBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-um-theme') === current ? 'true' : 'false');
+      });
+    }
+    syncThemeBtns();
+    themeBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-um-theme');
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('rf-theme', t); } catch (e) {}
+        syncThemeBtns();
+        // Notify any other theme toggles on the page
+        document.dispatchEvent(new CustomEvent('rf:theme-changed', { detail: { theme: t } }));
+      });
+    });
+    document.addEventListener('rf:theme-changed', syncThemeBtns);
+  })();
+</script>  <div class="rf-dialog-root" id="rf-dialog-root" hidden data-astro-cid-wkwg2357> <div class="rf-dialog-backdrop" data-rf-dialog-close data-astro-cid-wkwg2357></div> <div class="rf-dialog" role="dialog" aria-modal="true" aria-labelledby="rf-dialog-title" aria-describedby="rf-dialog-body" tabindex="-1" data-astro-cid-wkwg2357> <div class="rf-dialog-icon-wrap" id="rf-dialog-icon-wrap" aria-hidden="true" data-astro-cid-wkwg2357> <!-- Icon injected per-call --> </div> <h2 class="rf-dialog-title" id="rf-dialog-title" data-astro-cid-wkwg2357></h2> <div class="rf-dialog-body" id="rf-dialog-body" data-astro-cid-wkwg2357></div> <div class="rf-dialog-input-wrap" id="rf-dialog-input-wrap" hidden data-astro-cid-wkwg2357> <label class="rf-dialog-input-label" id="rf-dialog-input-label" for="rf-dialog-input" data-astro-cid-wkwg2357></label> <input class="rf-dialog-input" id="rf-dialog-input" type="text" autocomplete="off" data-astro-cid-wkwg2357> <p class="rf-dialog-input-hint" id="rf-dialog-input-hint" hidden data-astro-cid-wkwg2357></p> </div> <div class="rf-dialog-actions" id="rf-dialog-actions" data-astro-cid-wkwg2357> <button type="button" class="rf-dialog-btn rf-dialog-btn-cancel" data-rf-dialog-cancel id="rf-dialog-cancel" data-astro-cid-wkwg2357> <span id="rf-dialog-cancel-label" data-astro-cid-wkwg2357>Cancel</span> </button> <button type="button" class="rf-dialog-btn rf-dialog-btn-confirm" data-rf-dialog-confirm id="rf-dialog-confirm" data-astro-cid-wkwg2357> <span id="rf-dialog-confirm-label" data-astro-cid-wkwg2357>Confirm</span> </button> </div> </div> </div> <script>
+  (function () {
+    if (window.rf && window.rf._dialogReady) return;
+    window.rf = window.rf || {};
+
+    var root = document.getElementById('rf-dialog-root');
+    if (!root) return;
+    var backdrop = root.querySelector('.rf-dialog-backdrop');
+    var dialog = root.querySelector('.rf-dialog');
+    var titleEl = root.querySelector('#rf-dialog-title');
+    var bodyEl = root.querySelector('#rf-dialog-body');
+    var iconWrap = root.querySelector('#rf-dialog-icon-wrap');
+    var inputWrap = root.querySelector('#rf-dialog-input-wrap');
+    var inputEl = root.querySelector('#rf-dialog-input');
+    var inputLabel = root.querySelector('#rf-dialog-input-label');
+    var inputHint = root.querySelector('#rf-dialog-input-hint');
+    var cancelBtn = root.querySelector('#rf-dialog-cancel');
+    var confirmBtn = root.querySelector('#rf-dialog-confirm');
+    var cancelLabel = root.querySelector('#rf-dialog-cancel-label');
+    var confirmLabel = root.querySelector('#rf-dialog-confirm-label');
+    var actionsWrap = root.querySelector('#rf-dialog-actions');
+
+    var currentResolve = null;
+    var currentMode = null; // 'confirm' | 'prompt' | 'alert'
+    var lastFocused = null;
+
+    var ICONS = {
+      warning: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      danger: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      info: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8h.01M11 12h1v4h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      success: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      edit: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      question: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function open(opts) {
+      opts = opts || {};
+      currentMode = opts.mode || 'confirm';
+      lastFocused = document.activeElement;
+
+      // Title + body
+      titleEl.textContent = opts.title || (currentMode === 'alert' ? 'Notice' : currentMode === 'prompt' ? 'Input required' : 'Please confirm');
+      bodyEl.innerHTML = opts.messageHtml ? opts.messageHtml : '<p>' + escapeHtml(opts.message || opts.body || '') + '</p>';
+
+      // Icon
+      var iconName = opts.icon || (currentMode === 'alert' ? 'info' : currentMode === 'prompt' ? 'edit' : opts.danger ? 'danger' : 'question');
+      iconWrap.innerHTML = ICONS[iconName] || ICONS.question;
+      iconWrap.setAttribute('data-icon', iconName);
+
+      // Variant
+      dialog.setAttribute('data-variant', opts.danger ? 'danger' : iconName);
+
+      // Input (prompt only)
+      if (currentMode === 'prompt') {
+        inputWrap.hidden = false;
+        inputLabel.textContent = opts.label || 'Value';
+        inputEl.value = opts.defaultValue || '';
+        inputEl.placeholder = opts.placeholder || '';
+        inputEl.type = opts.inputType || 'text';
+        if (opts.hint) { inputHint.hidden = false; inputHint.textContent = opts.hint; }
+        else { inputHint.hidden = true; inputHint.textContent = ''; }
+      } else {
+        inputWrap.hidden = true;
+      }
+
+      // Buttons
+      if (currentMode === 'alert') {
+        cancelBtn.hidden = true;
+        confirmLabel.textContent = opts.confirmLabel || 'OK';
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      } else {
+        cancelBtn.hidden = false;
+        cancelLabel.textContent = opts.cancelLabel || 'Cancel';
+        confirmLabel.textContent = opts.confirmLabel || (currentMode === 'prompt' ? 'Save' : 'Confirm');
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      }
+
+      // Show
+      root.hidden = false;
+      requestAnimationFrame(function () {
+        dialog.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+      document.body.style.overflow = 'hidden';
+
+      // Focus
+      setTimeout(function () {
+        if (currentMode === 'prompt') {
+          inputEl.focus();
+          if (inputEl.value && opts.selectOnFocus !== false) inputEl.select();
+        } else {
+          confirmBtn.focus();
+        }
+      }, 50);
+
+      return new Promise(function (resolve) { currentResolve = resolve; });
+    }
+
+    function close(result) {
+      if (!currentResolve) return;
+      dialog.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      document.body.style.overflow = '';
+      var r = currentResolve;
+      currentResolve = null;
+      currentMode = null;
+      setTimeout(function () {
+        root.hidden = true;
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+          try { lastFocused.focus(); } catch (e) {}
+        }
+        r(result);
+      }, 180);
+    }
+
+    function cancel() {
+      if (currentMode === 'alert') { close(true); return; }
+      if (currentMode === 'prompt') { close(null); return; }
+      close(false);
+    }
+    function confirm() {
+      if (currentMode === 'prompt') {
+        var val = inputEl.value;
+        // Optional validator
+        if (currentValidator && !currentValidator(val)) return;
+        close(val);
+        return;
+      }
+      if (currentMode === 'alert') { close(true); return; }
+      close(true);
+    }
+
+    var currentValidator = null;
+
+    // Public API
+    window.rf.alert = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'alert';
+      return open(opts);
+    };
+    window.rf.confirm = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'confirm';
+      return open(opts);
+    };
+    window.rf.prompt = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'prompt';
+      if (opts.validate) currentValidator = opts.validate;
+      else currentValidator = null;
+      return open(opts);
+    };
+
+    // Event bindings
+    cancelBtn.addEventListener('click', cancel);
+    confirmBtn.addEventListener('click', confirm);
+    backdrop.addEventListener('click', cancel);
+    document.addEventListener('keydown', function (e) {
+      if (root.hidden || !currentResolve) return;
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Enter' && currentMode === 'prompt' && document.activeElement === inputEl) {
+        e.preventDefault(); confirm();
+      }
+    });
+
+    window.rf._dialogReady = true;
+  })();
+</script>  </body></html> <!-- Share modal --> <div class="share-modal" id="share-modal" hidden data-astro-cid-ifrgt24k> <div class="share-modal-overlay" id="share-modal-overlay" data-astro-cid-ifrgt24k></div> <div class="share-modal-content" data-astro-cid-ifrgt24k> <div class="share-modal-header" data-astro-cid-ifrgt24k> <h3 data-astro-cid-ifrgt24k>Share Survey</h3> <button class="share-modal-close" id="share-modal-close" data-astro-cid-ifrgt24k> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" data-astro-cid-ifrgt24k><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-ifrgt24k></path></svg> </button> </div> <div class="share-modal-body" data-astro-cid-ifrgt24k> <p data-astro-cid-ifrgt24k>Share this link with respondents:</p> <div class="share-link-row" data-astro-cid-ifrgt24k> <input type="text" id="share-link-input" readonly data-astro-cid-ifrgt24k> <button class="btn btn-primary btn-sm" id="share-copy-btn" data-astro-cid-ifrgt24k>Copy</button> </div> <p class="share-note" data-astro-cid-ifrgt24k>Anyone with this link can submit responses. No account required.</p> </div> </div> </div> <script>
+  // Share modal
+  document.querySelectorAll('.survey-share').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var shareUrl = btn.getAttribute('data-share-url');
+      var title = btn.getAttribute('data-title');
+      var modal = document.getElementById('share-modal');
+      var input = document.getElementById('share-link-input');
+      if (!modal || !input) return;
+      var fullUrl = window.location.origin + shareUrl;
+      input.value = fullUrl;
+      modal.hidden = false;
+    });
+  });
+  document.getElementById('share-modal-close')?.addEventListener('click', function() {
+    document.getElementById('share-modal').hidden = true;
+  });
+  document.getElementById('share-modal-overlay')?.addEventListener('click', function() {
+    document.getElementById('share-modal').hidden = true;
+  });
+  document.getElementById('share-copy-btn')?.addEventListener('click', function() {
+    var input = document.getElementById('share-link-input');
+    input.select();
+    document.execCommand('copy'); window.rf?.toast('Copied', 'success');
+    window.rf?.toast('Link copied to clipboard', 'success');
+  });
+
+  // Delete survey
+  document.querySelectorAll('.survey-delete').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      var instrumentId = btn.getAttribute('data-instrument-id');
+      if (!instrumentId) return;
+      var ok = await window.rf.confirm({
+        title: 'Delete this survey?',
+        message: 'The survey instrument and <strong>all its responses</strong> will be permanently removed. This cannot be undone. If you only need to stop collecting responses, consider closing the survey instead.',
+        confirmLabel: 'Delete survey',
+        cancelLabel: 'Cancel',
+        danger: true,
+        icon: 'danger',
+      });
+      if (!ok) return;
+      try {
+        var res = await fetch('/api/instruments?id=' + instrumentId, { method: 'DELETE' });
+        if (res.ok) {
+          window.rf?.toast('Survey deleted', 'success');
+          setTimeout(function() { window.location.reload(); }, 600);
+        } else {
+          window.rf?.toast('Delete failed', 'error');
+        }
+      } catch (e) { window.rf?.toast('Network error', 'error'); }
+    });
+  });
+
+  // Import as dataset
+  document.querySelectorAll('.survey-import').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      var instrumentId = btn.getAttribute('data-instrument-id');
+      var title = btn.getAttribute('data-title');
+      if (!instrumentId) return;
+      btn.disabled = true; btn.textContent = 'Importing...';
+      try {
+        // Fetch responses
+        var res = await fetch('/api/instruments/' + instrumentId + '/responses');
+        var data = await res.json();
+        var responses = data.responses || [];
+        if (responses.length === 0) {
+          window.rf?.toast('No responses to import', 'error');
+          btn.disabled = false; btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Import as dataset';
+          return;
+        }
+        // Build dataset from responses
+        var urlParams = new URLSearchParams(window.location.search);
+        var projectId = urlParams.get('project') || '';
+        var datasetName = title + ' (Survey Responses)';
+        var rows = responses.map(function(r) {
+          var answers = {};
+          try { answers = JSON.parse(r.answers || '{}'); } catch (e) {}
+          return answers;
+        });
+        // Build schema from first row
+        var schema = {};
+        if (rows.length > 0) {
+          for (var key in rows[0]) {
+            var val = rows[0][key];
+            schema[key] = typeof val === 'number' ? 'number' : 'string';
+          }
+        }
+        var createRes = await fetch('/api/datasets', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            projectId: projectId,
+            name: datasetName,
+            description: 'Imported from survey: ' + title,
+            schemaJson: schema,
+            dataJson: rows,
+            rowCount: rows.length
+          })
+        });
+        if (createRes.ok) {
+          window.rf?.toast('Dataset created with ' + rows.length + ' responses', 'success');
+          setTimeout(function() { window.location.href = '/app/data?project=' + encodeURIComponent(projectId); }, 1000);
+        } else {
+          window.rf?.toast('Failed to create dataset', 'error');
+        }
+      } catch (e) {
+        window.rf?.toast('Network error: ' + e.message, 'error');
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Import as dataset';
+    });
+  });
+</script> 

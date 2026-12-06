@@ -1,0 +1,16 @@
+# Bismillah Ar-Rahman Ar-Raheem.
+# robots.txt — allow public pages, block app/admin/api
+
+User-agent: *
+Allow: /
+Allow: /blog
+Allow: /docs
+Allow: /faq
+Disallow: /app
+Disallow: /admin
+Disallow: /api
+Disallow: /s/
+Disallow: /shared/
+Disallow: /health
+
+Sitemap: /sitemap.xml

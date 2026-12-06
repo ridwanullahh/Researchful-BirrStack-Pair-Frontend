@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="en" data-theme="light" data-astro-cid-b6nhm2i5> <head><!-- BismiLLAH: BirrStack fleet runtime — config, seam, and the area's client session guard. --><script src="/app-config.js"></script><script src="/fleet-seam.js"></script><script>
+      // Client session guard (static tier): the frontmatter gates are neutralized
+      // for the pure-static build; THIS guard owns the routing here. The node
+      // tier keeps its server-side gates (the seam sleeps without app-config.js).
+      window.__RF_GUARD_ROLE__ = 'user';
+      (function () {
+        function run() {
+          if (!window.__RF_SEAM__ || !window.__RF_SEAM__.onStaticTier) return;
+          window.__RF_SEAM__.me().then(function (s) {
+            window.__RF_SESSION__ = s;
+            try { document.dispatchEvent(new CustomEvent('rf:session-ready', { detail: s })); } catch (e) {}
+            if (!s) { window.__RF_SEAM__.redirectToSignin('session-expired'); return; }
+            if (window.__RF_GUARD_ROLE__ === 'admin' && s.user && s.user.role !== 'admin') { location.href = '/app'; return; }
+            try { document.documentElement.setAttribute('data-authed', '1'); } catch (e) {}
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+      })();
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title>Upload paper — ResearchLib — Researchful</title><meta name="theme-color" content="#05B34D"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Researchful"><script src="/rf-ui.js"></script><script>
+      // Theme bootstrap — apply before paint to avoid flash
+      (function () {
+        try {
+          var stored = localStorage.getItem('rf-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.BifG4QPv.css">
+<link rel="stylesheet" href="/_astro/upload.B6cdGsMV.css">
+<link rel="stylesheet" href="/_astro/index.Cfirs0w1.css">
+<link rel="stylesheet" href="/_astro/index.fhnuR-8p.css">
+<style>.rf-waitlist-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.rf-waitlist-gate[hidden]{display:none!important}.rf-wg-overlay{position:absolute;inset:0;background:#0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.rf-wg-modal{position:relative;max-width:520px;width:100%;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;box-shadow:0 20px 60px #00000026;overflow:hidden;animation:rf-wg-in .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}@keyframes rf-wg-in{0%{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}.rf-wg-header{padding:32px 24px 20px;text-align:center;background:linear-gradient(135deg,var(--color-primary-soft) 0%,transparent 100%);border-bottom:1px solid var(--color-border)}.rf-wg-icon{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:16px;background:var(--color-primary-soft);color:var(--color-primary);margin-bottom:16px}.rf-wg-title{font-size:22px;font-weight:700;color:var(--color-text);margin-bottom:6px;letter-spacing:-.02em}.rf-wg-subtitle{font-size:14px;color:var(--color-text-secondary)}.rf-wg-body{padding:24px}.rf-wg-desc{font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:20px}.rf-wg-form{display:flex;flex-direction:column;gap:14px}.rf-wg-field{display:flex;flex-direction:column;gap:4px}.rf-wg-label{font-size:12px;font-weight:600;color:var(--color-text-secondary)}.rf-wg-input{padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-size:14px;color:var(--color-text);background:var(--color-bg);font-family:inherit;transition:all .15s}.rf-wg-input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-glow)}.rf-wg-field-textarea .rf-wg-input{resize:vertical;min-height:70px}.rf-wg-error{padding:8px 12px;background:#e5484d14;color:var(--color-danger);border-radius:8px;font-size:13px;border:1px solid rgba(229,72,77,.3)}.rf-wg-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--color-primary) 0%,var(--color-primary-active, #038C3C) 100%);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 14px #05b34d40;transition:all .15s}.rf-wg-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px #05b34d59}.rf-wg-submit:active{transform:scale(.98)}.rf-wg-submit:disabled{opacity:.6;cursor:not-allowed}.rf-wg-success{text-align:center;padding:20px 0}.rf-wg-success h3{font-size:18px;font-weight:700;color:var(--color-text);margin:12px 0 8px}.rf-wg-success p{font-size:14px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:16px}.rf-wg-dismiss{padding:10px 20px;border-radius:8px;border:1px solid var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}.rf-wg-dismiss:hover{background:var(--color-primary);color:#fff}.rf-wg-footer{padding:12px 24px;border-top:1px solid var(--color-border);text-align:center;background:var(--color-bg-sunken)}.rf-wg-trust{font-size:11px;color:var(--color-text-tertiary)}
+</style>
+<link rel="stylesheet" href="/_astro/dashboard.vvDKZ4Re.css"></head> <body class="app-body lib-body" data-user-id="" data-app="lib" data-astro-cid-b6nhm2i5> <!-- ===== Header: hamburger + ResearchLib brand + inline search + theme toggle + avatar ===== --> <header class="app-header safe-top lib-header" data-astro-cid-b6nhm2i5> <div class="header-inner lib-header-inner" data-astro-cid-b6nhm2i5> <!-- Hamburger — opens sidebar drawer on mobile --> <button type="button" class="icon-btn sidebar-toggle" id="lib-sidebar-toggle" aria-label="Open menu" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-b6nhm2i5></path></svg> </button> <!-- Brand — navigates to /lib on click --> <a href="/app/lib" class="lib-brand" id="lib-brand-link" aria-label="ResearchLib home" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="#05B34D" stroke-width="1.5" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path> </svg> <span class="lib-brand-text" data-astro-cid-b6nhm2i5>ResearchLib</span> </a> <!-- Inline search bar — submits directly to /lib/search --> <form class="lib-header-search" action="/app/lib/search" method="get" role="search" data-astro-cid-b6nhm2i5> <svg class="lib-header-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5" data-astro-cid-b6nhm2i5></circle> <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" data-astro-cid-b6nhm2i5></path> </svg> <input type="text" name="q" placeholder="Search papers, authors, DOIs..." class="lib-header-search-input" aria-label="Search the library" autocomplete="off" data-astro-cid-b6nhm2i5> </form> <div class="header-actions" data-astro-cid-b6nhm2i5> <span class="status-dot online" id="status-dot" aria-label="Online" title="Online" data-astro-cid-b6nhm2i5></span> <button class="icon-btn theme-toggle" aria-label="Toggle theme" data-theme-toggle type="button" data-astro-cid-b6nhm2i5> <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5" data-astro-cid-b6nhm2i5></circle> <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" data-astro-cid-b6nhm2i5></path> </svg> <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path> </svg> </button> <button type="button" class="avatar-btn" id="user-menu-toggle" data-user-menu-toggle aria-label="Open user menu" aria-haspopup="menu" aria-expanded="false" data-astro-cid-b6nhm2i5> <span class="avatar-initials" data-astro-cid-b6nhm2i5>G</span> <svg class="avatar-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path></svg> </button> </div> </div> </header> <!-- ===== Sidebar overlay (mobile only) ===== --> <div class="sidebar-overlay" id="sidebar-overlay" hidden data-astro-cid-b6nhm2i5></div> <!-- ===== Dedicated Lib sidebar ===== --> <aside class="app-sidebar lib-sidebar" id="app-sidebar" aria-label="ResearchLib menu" data-open="false" data-astro-cid-b6nhm2i5> <div class="sidebar-head" data-astro-cid-b6nhm2i5> <!-- Platform switcher — replaces the static brand text. Mirrors the
+             LabLayout lab-switcher pattern (click to open, click-outside to close). --> <div class="platform-switcher" id="platform-switcher" data-astro-cid-b6nhm2i5> <button type="button" class="ps-toggle" id="platform-switcher-toggle" aria-label="Switch platform" aria-expanded="false" aria-haspopup="menu" aria-controls="platform-switcher-dropdown" data-astro-cid-b6nhm2i5> <span class="ps-toggle-icon" aria-hidden="true" data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> </span> <span class="ps-toggle-text" data-astro-cid-b6nhm2i5> <span class="ps-toggle-label" data-astro-cid-b6nhm2i5>Platform</span> <span class="ps-toggle-name" data-astro-cid-b6nhm2i5>ResearchLib</span> </span> <svg class="ps-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-b6nhm2i5></path> </svg> </button> <div class="ps-dropdown" id="platform-switcher-dropdown" hidden role="menu" aria-label="Switch platform" data-astro-cid-b6nhm2i5> <div class="ps-list" data-astro-cid-b6nhm2i5> <a href="/app" class="ps-item " role="menuitem" data-astro-cid-b6nhm2i5> <span class="ps-item-icon" aria-hidden="true" data-astro-cid-b6nhm2i5> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> </span> <span class="ps-item-body" data-astro-cid-b6nhm2i5> <span class="ps-item-title" data-astro-cid-b6nhm2i5>ResearchFlow</span> <span class="ps-item-meta" data-astro-cid-b6nhm2i5>Research workflow</span> </span>  </a><a href="/app/lib" class="ps-item active" role="menuitem" aria-current="true" data-astro-cid-b6nhm2i5> <span class="ps-item-icon" aria-hidden="true" data-astro-cid-b6nhm2i5> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> </span> <span class="ps-item-body" data-astro-cid-b6nhm2i5> <span class="ps-item-title" data-astro-cid-b6nhm2i5>ResearchLib</span> <span class="ps-item-meta" data-astro-cid-b6nhm2i5>Paper library</span> </span> <svg class="ps-item-check" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path> </svg> </a><a href="/app/lounge" class="ps-item " role="menuitem" data-astro-cid-b6nhm2i5> <span class="ps-item-icon" aria-hidden="true" data-astro-cid-b6nhm2i5> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> </span> <span class="ps-item-body" data-astro-cid-b6nhm2i5> <span class="ps-item-title" data-astro-cid-b6nhm2i5>ResearchLounge</span> <span class="ps-item-meta" data-astro-cid-b6nhm2i5>Community &amp; social</span> </span>  </a><a href="/app/lab" class="ps-item " role="menuitem" data-astro-cid-b6nhm2i5> <span class="ps-item-icon" aria-hidden="true" data-astro-cid-b6nhm2i5> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-b6nhm2i5><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> </span> <span class="ps-item-body" data-astro-cid-b6nhm2i5> <span class="ps-item-title" data-astro-cid-b6nhm2i5>Research Lab</span> <span class="ps-item-meta" data-astro-cid-b6nhm2i5>Lab management</span> </span>  </a> </div> </div> </div> <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close menu" type="button" data-astro-cid-b6nhm2i5> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-b6nhm2i5></path> </svg> </button> </div> <div class="sidebar-section" data-astro-cid-b6nhm2i5> <div class="sidebar-section-title" data-astro-cid-b6nhm2i5>Library</div> <nav class="sidebar-nav" data-astro-cid-b6nhm2i5> <a href="/app/lib" class="sidebar-nav-item " data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Home</span> </a><a href="/app/lib/search" class="sidebar-nav-item " data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> <span data-astro-cid-b6nhm2i5>Search</span> </a><a href="/app/lib/upload" class="sidebar-nav-item active" aria-current="page" data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Upload</span> </a><a href="/app/lib/dashboard" class="sidebar-nav-item " data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Dashboard</span> </a><a href="/app/lib/topics" class="sidebar-nav-item " data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Topics</span> </a> <a href="/app/lib/profile/" class="sidebar-nav-item " data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path> </svg> <span data-astro-cid-b6nhm2i5>Profile</span> </a> </nav> </div> <div class="sidebar-footer" data-astro-cid-b6nhm2i5> <a href="/app" class="sidebar-nav-item" data-astro-cid-b6nhm2i5> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5> <path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-b6nhm2i5></path> </svg> <span data-astro-cid-b6nhm2i5>Back to Researchful</span> </a> </div> </aside> <!-- ===== Content slot ===== --> <main class="app-content lib-content" data-astro-cid-b6nhm2i5>  <div class="lib-upload-page" data-astro-cid-r4tpbjir> <div class="lup-header" data-astro-cid-r4tpbjir> <h1 data-astro-cid-r4tpbjir>Upload a paper</h1> <p data-astro-cid-r4tpbjir>Share your research with the world. By uploading, you confirm you have the right to distribute this work under the chosen license.</p> </div> <form id="upload-form" class="upload-form" data-astro-cid-r4tpbjir> <!-- Step 1: File upload --> <fieldset class="form-step" data-astro-cid-r4tpbjir> <legend data-astro-cid-r4tpbjir>1. Paper file</legend> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>PDF or document file *</span> <div class="upload-area" id="upload-area" data-astro-cid-r4tpbjir> <svg width="32" height="32" viewBox="0 0 24 24" fill="none" data-astro-cid-r4tpbjir><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-r4tpbjir></path></svg> <span class="upload-label" data-astro-cid-r4tpbjir>Click to choose or drag &amp; drop</span> <span class="upload-hint" data-astro-cid-r4tpbjir>PDF, DOCX, LaTeX, Markdown — max 50 MB</span> <input type="file" id="file-input" accept=".pdf,.docx,.tex,.md,.epub" hidden data-astro-cid-r4tpbjir> </div> </label> <div class="upload-preview" id="upload-preview" hidden data-astro-cid-r4tpbjir> <span id="upload-filename" data-astro-cid-r4tpbjir></span> <span id="upload-size" data-astro-cid-r4tpbjir></span> <button type="button" class="upload-remove" id="upload-remove" data-astro-cid-r4tpbjir>Remove</button> </div> </fieldset> <!-- Step 2: Metadata --> <fieldset class="form-step" data-astro-cid-r4tpbjir> <legend data-astro-cid-r4tpbjir>2. Paper details</legend> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Title *</span> <input type="text" name="title" required placeholder="Enter the paper title" minlength="3" maxlength="500" data-astro-cid-r4tpbjir> </label> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Abstract</span> <textarea name="abstract" rows="5" placeholder="Paste or write the abstract (max 10,000 characters)" maxlength="10000" data-astro-cid-r4tpbjir></textarea> </label> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Authors (one per line, format: Name | ORCID | Affiliation)</span> <textarea name="authors" rows="3" placeholder="Jane Doe | 0000-0001-2345-6789 | University of Lagos
+John Smith |  | University of Ibadan" data-astro-cid-r4tpbjir></textarea> </label> <div class="field-row" data-astro-cid-r4tpbjir> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>DOI (optional)</span> <input type="text" name="doi" placeholder="10.1234/abcd.efgh" data-astro-cid-r4tpbjir> </label> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Year</span> <input type="number" name="year" value="2026" min="1900" max="2100" data-astro-cid-r4tpbjir> </label> </div> <div class="field-row" data-astro-cid-r4tpbjir> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Document type</span> <select name="documentType" data-astro-cid-r4tpbjir> <option value="preprint" data-astro-cid-r4tpbjir>Pre-print</option> <option value="conference" data-astro-cid-r4tpbjir>Conference paper</option> <option value="journal" selected data-astro-cid-r4tpbjir>Journal article</option> <option value="thesis" data-astro-cid-r4tpbjir>Thesis / Dissertation</option> <option value="book" data-astro-cid-r4tpbjir>Book</option> <option value="chapter" data-astro-cid-r4tpbjir>Book chapter</option> <option value="other" data-astro-cid-r4tpbjir>Other</option> </select> </label> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Subject</span> <input type="text" name="subject" placeholder="e.g., Computer Science" data-astro-cid-r4tpbjir> </label> </div> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Keywords (comma-separated, max 10)</span> <input type="text" name="keywords" placeholder="NLP, transformers, BERT" data-astro-cid-r4tpbjir> </label> <div class="field-row" data-astro-cid-r4tpbjir> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>License</span> <select name="license" data-astro-cid-r4tpbjir> <option value="cc-by" data-astro-cid-r4tpbjir>CC-BY (Attribution)</option> <option value="cc-by-sa" data-astro-cid-r4tpbjir>CC-BY-SA (ShareAlike)</option> <option value="cc-by-nc" data-astro-cid-r4tpbjir>CC-BY-NC (NonCommercial)</option> <option value="cc-by-nd" data-astro-cid-r4tpbjir>CC-BY-ND (NoDerivatives)</option> <option value="mit" data-astro-cid-r4tpbjir>MIT</option> <option value="gpl" data-astro-cid-r4tpbjir>GPL</option> <option value="public-domain" data-astro-cid-r4tpbjir>Public Domain</option> <option value="all-rights-reserved" data-astro-cid-r4tpbjir>All Rights Reserved</option> </select> </label> <label class="field" data-astro-cid-r4tpbjir> <span data-astro-cid-r4tpbjir>Language</span> <input type="text" name="language" value="en" placeholder="ISO code, e.g., en" data-astro-cid-r4tpbjir> </label> </div> </fieldset> <div id="form-error" class="form-error" hidden data-astro-cid-r4tpbjir></div> <div id="form-success" class="form-success" hidden data-astro-cid-r4tpbjir></div> <div class="form-actions" data-astro-cid-r4tpbjir> <a href="/app/lib" class="btn btn-ghost" data-astro-cid-r4tpbjir>Cancel</a> <button type="submit" class="btn btn-primary" id="submit-btn" data-astro-cid-r4tpbjir>Upload paper</button> </div> </form> </div>  </main> <!-- ===== Bottom nav: Home / Search / Upload / My Lib (all brand green when active) ===== --> <nav class="bottom-nav safe-bottom lib-bottom-nav" aria-label="Library navigation" data-astro-cid-b6nhm2i5> <div class="bottom-nav-row general-nav" data-current-app="lib" data-astro-cid-b6nhm2i5> <a href="/app/lib" class="tab-item app-lib " style="" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Home</span> </a><a href="/app/lib/search" class="tab-item app-lib " style="" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> <span data-astro-cid-b6nhm2i5>Search</span> </a><a href="/app/lib/upload" class="tab-item app-lib active" style="--app-color: var(--color-primary);" aria-current="page" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>Upload</span> </a><a href="/app/lib/dashboard" class="tab-item app-lib " style="" data-astro-cid-b6nhm2i5> <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-b6nhm2i5><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span data-astro-cid-b6nhm2i5>My Lib</span> </a> </div> </nav> <script>
+      // Theme toggle — persists per device + syncs to server
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        try { localStorage.setItem('rf-theme', next); } catch (e) {}
+        fetch('/api/preferences/theme', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ theme: next }),
+        }).catch(() => {});
+      });
+
+      // Sidebar drawer — opened via the ResearchLib brand button on mobile,
+      // closed via overlay, close button, or Escape. Auto-closes on link tap.
+      (function () {
+        const sidebar = document.getElementById('app-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const brandToggle = document.getElementById('lib-sidebar-toggle');
+        const closeBtn = document.getElementById('sidebar-close');
+        if (!sidebar || !overlay || !brandToggle) return;
+
+        const MOBILE_BREAKPOINT = 768;
+        function isMobile() {
+          return window.innerWidth < MOBILE_BREAKPOINT;
+        }
+        function openSidebar() {
+          sidebar.setAttribute('data-open', 'true');
+          sidebar.classList.add('open');
+          overlay.hidden = false;
+          document.body.style.overflow = 'hidden';
+          brandToggle?.setAttribute('aria-expanded', 'true');
+        }
+        function closeSidebar() {
+          sidebar.setAttribute('data-open', 'false');
+          sidebar.classList.remove('open');
+          overlay.hidden = true;
+          document.body.style.overflow = '';
+          brandToggle?.setAttribute('aria-expanded', 'false');
+        }
+
+        brandToggle.addEventListener('click', function() {
+          if (sidebar.classList.contains('open')) {
+            closeSidebar();
+          } else {
+            openSidebar();
+          }
+        });
+        closeBtn?.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeSidebar();
+        });
+        // Auto-close on nav click while mobile
+        sidebar.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => {
+            if (isMobile()) closeSidebar();
+          });
+        });
+      })();
+
+      // Online/offline status dot
+      (function () {
+        const dot = document.getElementById('status-dot');
+        if (!dot) return;
+        function updateStatus() {
+          if (navigator.onLine) {
+            dot.className = 'status-dot online';
+            dot.title = 'Online';
+          } else {
+            dot.className = 'status-dot offline';
+            dot.title = 'Offline — changes will sync when connected';
+            window.rf?.toast('You are offline. Changes will sync when connected.', 'warning');
+          }
+        }
+        window.addEventListener('online', () => {
+          updateStatus();
+          window.rf?.toast('Back online', 'success');
+        });
+        window.addEventListener('offline', updateStatus);
+        updateStatus();
+      })();
+
+      // Service worker registration (PWA)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      // Platform switcher dropdown — click to toggle, click-outside to close, Escape to close.
+      // Same pattern as LabLayout's lab switcher.
+      (function () {
+        const switcher = document.getElementById('platform-switcher');
+        const toggle = document.getElementById('platform-switcher-toggle');
+        const dropdown = document.getElementById('platform-switcher-dropdown');
+        if (!switcher || !toggle || !dropdown) return;
+        function open() {
+          dropdown.hidden = false;
+          toggle.setAttribute('aria-expanded', 'true');
+        }
+        function close() {
+          dropdown.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+        }
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (dropdown.hidden) open(); else close();
+        });
+        document.addEventListener('click', (e) => {
+          if (!dropdown.hidden && !e.target.closest('#platform-switcher')) close();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        // Close on item click (after the browser starts navigation)
+        dropdown.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => close());
+        });
+      })();
+    </script>  <div class="user-menu-backdrop" data-user-menu-backdrop hidden data-astro-cid-guvym5dx></div> <aside class="user-menu" data-user-menu role="dialog" aria-modal="false" aria-label="User menu" hidden data-astro-cid-guvym5dx> <!-- Identity block --> <div class="um-identity" data-astro-cid-guvym5dx> <div class="um-avatar" aria-hidden="true" data-astro-cid-guvym5dx> <span data-astro-cid-guvym5dx>G</span> </div> <div class="um-id-body" data-astro-cid-guvym5dx> <span class="um-name" data-astro-cid-guvym5dx>Guest</span>  </div> </div> <!-- Wallet balance row — shown only when walletBalance prop is provided. --> <a href="/app/billing" class="um-wallet-row" data-um-link data-astro-cid-guvym5dx> <div class="um-wallet-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5M18 12a2 2 0 100 4h3v-4h-3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </div> <div class="um-wallet-body" data-astro-cid-guvym5dx> <span class="um-wallet-label" data-astro-cid-guvym5dx>Wallet balance</span> <span class="um-wallet-hint" data-astro-cid-guvym5dx>Top up for pay-as-you-go usage</span> </div> <span class="um-wallet-amount" data-astro-cid-guvym5dx>$0.00</span> <svg class="um-wallet-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> <!-- Platform switcher strip --> <div class="um-platforms" role="tablist" aria-label="Switch platform" data-astro-cid-guvym5dx> <a href="/app" class="um-platform " role="tab" aria-selected="false" title="ResearchFlow" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path><circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle></svg>    <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchFlow</span> </a><a href="/app/lib" class="um-platform is-current" role="tab" aria-selected="true" title="ResearchLib" data-astro-cid-guvym5dx>  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 19V5l8-2v16M12 5l8 2v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>   <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLib</span> </a><a href="/app/lounge" class="um-platform " role="tab" aria-selected="false" title="ResearchLounge" data-astro-cid-guvym5dx>   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><circle cx="17" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M3 20c0-3 3-5 6-5s6 2 6 5M14 20c0-2 2-3.5 4-3.5s4 1.5 4 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>  <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLounge</span> </a><a href="/app/lab" class="um-platform " role="tab" aria-selected="false" title="ResearchLab" data-astro-cid-guvym5dx>    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M9 3v6M15 3v6M9 9h6M7 9v8a4 4 0 004 4h2a4 4 0 004-4V9M11 13v4M13 13v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLab</span> </a> </div> <!-- Quick links --> <nav class="um-links" aria-label="User actions" data-astro-cid-guvym5dx> <a href="/app/lib/dashboard" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect></svg>         </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Library</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Papers, collections, history</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/lib/profile/" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>        </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Profile</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Public author page</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/lib/upload" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>       </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Upload Paper</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Add to library</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/settings" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>    </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Account Settings</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Email, password, theme</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> </nav> <!-- Theme toggle row --> <div class="um-theme-row" data-astro-cid-guvym5dx> <span class="um-theme-label" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle> <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path> </svg> <span data-astro-cid-guvym5dx>Theme</span> </span> <div class="um-theme-toggle" role="group" aria-label="Theme" data-astro-cid-guvym5dx> <button type="button" class="um-theme-btn" data-um-theme="light" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Light</span> </button> <button type="button" class="um-theme-btn" data-um-theme="dark" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Dark</span> </button> </div> </div> <!-- Sign out --> <form method="POST" action="/api/auth/signout" class="um-signout-form" data-astro-cid-guvym5dx> <button type="submit" class="um-signout" data-um-link data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Sign out</span> </button> </form> </aside> <script>
+  (function () {
+    var toggle = document.querySelector('[data-user-menu-toggle]');
+    var menu = document.querySelector('[data-user-menu]');
+    var backdrop = document.querySelector('[data-user-menu-backdrop]');
+    if (!toggle || !menu || !backdrop) return;
+
+    var isOpen = false;
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      menu.hidden = false;
+      backdrop.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(function () {
+        menu.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+    }
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      menu.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      toggle.setAttribute('aria-expanded', 'false');
+      setTimeout(function () {
+        menu.hidden = true;
+        backdrop.hidden = true;
+      }, 180);
+    }
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isOpen) close(); else open();
+    });
+    backdrop.addEventListener('click', close);
+    document.addEventListener('click', function (e) {
+      if (!isOpen) return;
+      if (menu.contains(e.target) || toggle.contains(e.target)) return;
+      close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) close();
+    });
+    // Close when any internal link is clicked (so navigation feels snappy)
+    menu.querySelectorAll('[data-um-link]').forEach(function (el) {
+      el.addEventListener('click', function () { setTimeout(close, 60); });
+    });
+    // Theme toggle inside menu — keep in sync with the page toggle
+    var themeBtns = menu.querySelectorAll('[data-um-theme]');
+    function syncThemeBtns() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      themeBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-um-theme') === current ? 'true' : 'false');
+      });
+    }
+    syncThemeBtns();
+    themeBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-um-theme');
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('rf-theme', t); } catch (e) {}
+        syncThemeBtns();
+        // Notify any other theme toggles on the page
+        document.dispatchEvent(new CustomEvent('rf:theme-changed', { detail: { theme: t } }));
+      });
+    });
+    document.addEventListener('rf:theme-changed', syncThemeBtns);
+  })();
+</script>  <div class="rf-dialog-root" id="rf-dialog-root" hidden data-astro-cid-wkwg2357> <div class="rf-dialog-backdrop" data-rf-dialog-close data-astro-cid-wkwg2357></div> <div class="rf-dialog" role="dialog" aria-modal="true" aria-labelledby="rf-dialog-title" aria-describedby="rf-dialog-body" tabindex="-1" data-astro-cid-wkwg2357> <div class="rf-dialog-icon-wrap" id="rf-dialog-icon-wrap" aria-hidden="true" data-astro-cid-wkwg2357> <!-- Icon injected per-call --> </div> <h2 class="rf-dialog-title" id="rf-dialog-title" data-astro-cid-wkwg2357></h2> <div class="rf-dialog-body" id="rf-dialog-body" data-astro-cid-wkwg2357></div> <div class="rf-dialog-input-wrap" id="rf-dialog-input-wrap" hidden data-astro-cid-wkwg2357> <label class="rf-dialog-input-label" id="rf-dialog-input-label" for="rf-dialog-input" data-astro-cid-wkwg2357></label> <input class="rf-dialog-input" id="rf-dialog-input" type="text" autocomplete="off" data-astro-cid-wkwg2357> <p class="rf-dialog-input-hint" id="rf-dialog-input-hint" hidden data-astro-cid-wkwg2357></p> </div> <div class="rf-dialog-actions" id="rf-dialog-actions" data-astro-cid-wkwg2357> <button type="button" class="rf-dialog-btn rf-dialog-btn-cancel" data-rf-dialog-cancel id="rf-dialog-cancel" data-astro-cid-wkwg2357> <span id="rf-dialog-cancel-label" data-astro-cid-wkwg2357>Cancel</span> </button> <button type="button" class="rf-dialog-btn rf-dialog-btn-confirm" data-rf-dialog-confirm id="rf-dialog-confirm" data-astro-cid-wkwg2357> <span id="rf-dialog-confirm-label" data-astro-cid-wkwg2357>Confirm</span> </button> </div> </div> </div> <script>
+  (function () {
+    if (window.rf && window.rf._dialogReady) return;
+    window.rf = window.rf || {};
+
+    var root = document.getElementById('rf-dialog-root');
+    if (!root) return;
+    var backdrop = root.querySelector('.rf-dialog-backdrop');
+    var dialog = root.querySelector('.rf-dialog');
+    var titleEl = root.querySelector('#rf-dialog-title');
+    var bodyEl = root.querySelector('#rf-dialog-body');
+    var iconWrap = root.querySelector('#rf-dialog-icon-wrap');
+    var inputWrap = root.querySelector('#rf-dialog-input-wrap');
+    var inputEl = root.querySelector('#rf-dialog-input');
+    var inputLabel = root.querySelector('#rf-dialog-input-label');
+    var inputHint = root.querySelector('#rf-dialog-input-hint');
+    var cancelBtn = root.querySelector('#rf-dialog-cancel');
+    var confirmBtn = root.querySelector('#rf-dialog-confirm');
+    var cancelLabel = root.querySelector('#rf-dialog-cancel-label');
+    var confirmLabel = root.querySelector('#rf-dialog-confirm-label');
+    var actionsWrap = root.querySelector('#rf-dialog-actions');
+
+    var currentResolve = null;
+    var currentMode = null; // 'confirm' | 'prompt' | 'alert'
+    var lastFocused = null;
+
+    var ICONS = {
+      warning: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      danger: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      info: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8h.01M11 12h1v4h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      success: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      edit: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      question: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function open(opts) {
+      opts = opts || {};
+      currentMode = opts.mode || 'confirm';
+      lastFocused = document.activeElement;
+
+      // Title + body
+      titleEl.textContent = opts.title || (currentMode === 'alert' ? 'Notice' : currentMode === 'prompt' ? 'Input required' : 'Please confirm');
+      bodyEl.innerHTML = opts.messageHtml ? opts.messageHtml : '<p>' + escapeHtml(opts.message || opts.body || '') + '</p>';
+
+      // Icon
+      var iconName = opts.icon || (currentMode === 'alert' ? 'info' : currentMode === 'prompt' ? 'edit' : opts.danger ? 'danger' : 'question');
+      iconWrap.innerHTML = ICONS[iconName] || ICONS.question;
+      iconWrap.setAttribute('data-icon', iconName);
+
+      // Variant
+      dialog.setAttribute('data-variant', opts.danger ? 'danger' : iconName);
+
+      // Input (prompt only)
+      if (currentMode === 'prompt') {
+        inputWrap.hidden = false;
+        inputLabel.textContent = opts.label || 'Value';
+        inputEl.value = opts.defaultValue || '';
+        inputEl.placeholder = opts.placeholder || '';
+        inputEl.type = opts.inputType || 'text';
+        if (opts.hint) { inputHint.hidden = false; inputHint.textContent = opts.hint; }
+        else { inputHint.hidden = true; inputHint.textContent = ''; }
+      } else {
+        inputWrap.hidden = true;
+      }
+
+      // Buttons
+      if (currentMode === 'alert') {
+        cancelBtn.hidden = true;
+        confirmLabel.textContent = opts.confirmLabel || 'OK';
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      } else {
+        cancelBtn.hidden = false;
+        cancelLabel.textContent = opts.cancelLabel || 'Cancel';
+        confirmLabel.textContent = opts.confirmLabel || (currentMode === 'prompt' ? 'Save' : 'Confirm');
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      }
+
+      // Show
+      root.hidden = false;
+      requestAnimationFrame(function () {
+        dialog.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+      document.body.style.overflow = 'hidden';
+
+      // Focus
+      setTimeout(function () {
+        if (currentMode === 'prompt') {
+          inputEl.focus();
+          if (inputEl.value && opts.selectOnFocus !== false) inputEl.select();
+        } else {
+          confirmBtn.focus();
+        }
+      }, 50);
+
+      return new Promise(function (resolve) { currentResolve = resolve; });
+    }
+
+    function close(result) {
+      if (!currentResolve) return;
+      dialog.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      document.body.style.overflow = '';
+      var r = currentResolve;
+      currentResolve = null;
+      currentMode = null;
+      setTimeout(function () {
+        root.hidden = true;
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+          try { lastFocused.focus(); } catch (e) {}
+        }
+        r(result);
+      }, 180);
+    }
+
+    function cancel() {
+      if (currentMode === 'alert') { close(true); return; }
+      if (currentMode === 'prompt') { close(null); return; }
+      close(false);
+    }
+    function confirm() {
+      if (currentMode === 'prompt') {
+        var val = inputEl.value;
+        // Optional validator
+        if (currentValidator && !currentValidator(val)) return;
+        close(val);
+        return;
+      }
+      if (currentMode === 'alert') { close(true); return; }
+      close(true);
+    }
+
+    var currentValidator = null;
+
+    // Public API
+    window.rf.alert = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'alert';
+      return open(opts);
+    };
+    window.rf.confirm = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'confirm';
+      return open(opts);
+    };
+    window.rf.prompt = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'prompt';
+      if (opts.validate) currentValidator = opts.validate;
+      else currentValidator = null;
+      return open(opts);
+    };
+
+    // Event bindings
+    cancelBtn.addEventListener('click', cancel);
+    confirmBtn.addEventListener('click', confirm);
+    backdrop.addEventListener('click', cancel);
+    document.addEventListener('keydown', function (e) {
+      if (root.hidden || !currentResolve) return;
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Enter' && currentMode === 'prompt' && document.activeElement === inputEl) {
+        e.preventDefault(); confirm();
+      }
+    });
+
+    window.rf._dialogReady = true;
+  })();
+</script>  <div class="rf-waitlist-gate" id="waitlist-gate-lib" data-platform="lib" data-platform-name="ResearchLib" hidden> <div class="rf-wg-overlay"></div> <div class="rf-wg-modal"> <div class="rf-wg-header"> <div class="rf-wg-icon"> <svg width="32" height="32" viewBox="0 0 24 24" fill="none"> <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path> <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path> </svg> </div> <h2 class="rf-wg-title">ResearchLib is coming soon</h2> <p class="rf-wg-subtitle">Academic paper discovery and citation tracking</p> </div> <div class="rf-wg-body"> <p class="rf-wg-desc">We're putting the finishing touches on ResearchLib. Join the waitlist to be the first to know when it launches — no spam, just a single notification when the platform is live.</p> <form class="rf-wg-form" id="waitlist-form-lib"> <label class="rf-wg-field"> <span class="rf-wg-label">Email</span> <input type="email" name="email" required placeholder="you@university.edu" class="rf-wg-input"> </label> <label class="rf-wg-field"> <span class="rf-wg-label">Name (optional)</span> <input type="text" name="name" placeholder="Your name" class="rf-wg-input"> </label> <label class="rf-wg-field rf-wg-field-textarea"> <span class="rf-wg-label">What are you most interested in? (optional)</span> <textarea name="interests" rows="3" placeholder="e.g., paper discovery, lab notebook, peer discussion..." class="rf-wg-input"></textarea> </label> <div class="rf-wg-error" id="waitlist-error-lib" hidden></div> <button type="submit" class="rf-wg-submit" id="waitlist-submit-lib"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Join the waitlist</span> </button> </form> <div class="rf-wg-success" id="waitlist-success-lib" hidden> <svg width="40" height="40" viewBox="0 0 24 24" fill="none"> <circle cx="12" cy="12" r="10" stroke="var(--color-primary)" stroke-width="2"></circle> <path d="M9 12l2 2 4-4" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </svg> <h3>You're on the list!</h3> <p>We'll email you the moment ResearchLib launches. You can now explore the platform preview while you wait.</p> <button class="rf-wg-dismiss" id="waitlist-dismiss-lib">Explore preview</button> </div> </div> <div class="rf-wg-footer"> <span class="rf-wg-trust">No spam. Unsubscribe anytime. We respect your privacy.</span> </div> </div> </div>  <script>
+  (function() {
+    var gates = document.querySelectorAll('.rf-waitlist-gate');
+    gates.forEach(function(gate) {
+      var platform = gate.getAttribute('data-platform');
+      var dismissedKey = 'rf-waitlist-dismissed-' + platform;
+      // Check if already dismissed (localStorage)
+      if (localStorage.getItem(dismissedKey) === '1') {
+        // Still need to check server-side subscription status
+      }
+      // Check subscription status
+      fetch('/api/waitlist?platform=' + platform, { credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.subscribed) {
+            // Already subscribed — dismiss the gate
+            gate.hidden = true;
+            localStorage.setItem(dismissedKey, '1');
+          } else if (localStorage.getItem(dismissedKey) !== '1') {
+            // Not subscribed and not dismissed — show the gate
+            gate.hidden = false;
+          }
+        })
+        .catch(function() {
+          // Network error — don't block the page if the API is unreachable
+        });
+
+      // Form submit
+      var form = document.getElementById('waitlist-form-' + platform);
+      var errorBox = document.getElementById('waitlist-error-' + platform);
+      var submitBtn = document.getElementById('waitlist-submit-' + platform);
+      var successBox = document.getElementById('waitlist-success-' + platform);
+      if (form) {
+        form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var fd = new FormData(form);
+          var payload = {
+            platform: platform,
+            email: fd.get('email'),
+            name: fd.get('name'),
+            interests: fd.get('interests'),
+          };
+          if (errorBox) errorBox.hidden = true;
+          if (submitBtn) { submitBtn.disabled = true; submitBtn.querySelector('span').textContent = 'Subscribing...'; }
+          fetch('/api/waitlist', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload),
+            credentials: 'same-origin',
+          }).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.ok) {
+              if (form) form.style.display = 'none';
+              if (successBox) successBox.hidden = false;
+              localStorage.setItem(dismissedKey, '1');
+            } else {
+              if (errorBox) { errorBox.textContent = data.error || 'Subscription failed'; errorBox.hidden = false; }
+            }
+          }).catch(function() {
+            if (errorBox) { errorBox.textContent = 'Network error'; errorBox.hidden = false; }
+          }).finally(function() {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.querySelector('span').textContent = 'Join the waitlist'; }
+          });
+        });
+      }
+      // Dismiss button
+      var dismissBtn = document.getElementById('waitlist-dismiss-' + platform);
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', function() {
+          gate.hidden = true;
+          localStorage.setItem(dismissedKey, '1');
+        });
+      }
+    });
+  })();
+</script> </body></html><!-- SubhanaLLAH, WalhamduliLLAH, Walaailaaha-illa-ALLAH, WaLLAHU-AKBAR, Walahawla-walakuwata-illabiLLAH. Astaghfirullaaha wa atoobu ilayh. --> <script>
+  var uploadArea = document.getElementById('upload-area');
+  var fileInput = document.getElementById('file-input');
+  var preview = document.getElementById('upload-preview');
+  var filenameEl = document.getElementById('upload-filename');
+  var sizeEl = document.getElementById('upload-size');
+  var removeBtn = document.getElementById('upload-remove');
+  var uploadedFile = null;
+  var uploadedFileUrl = '';
+
+  uploadArea?.addEventListener('click', function() { fileInput.click(); });
+  uploadArea?.addEventListener('dragover', function(e) { e.preventDefault(); uploadArea.classList.add('dragover'); });
+  uploadArea?.addEventListener('dragleave', function() { uploadArea.classList.remove('dragover'); });
+  uploadArea?.addEventListener('drop', function(e) {
+    e.preventDefault(); uploadArea.classList.remove('dragover');
+    if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput?.addEventListener('change', function() {
+    if (fileInput.files && fileInput.files.length > 0) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    if (file.size > 50 * 1024 * 1024) { window.rf?.toast('File too large (max 50MB)', 'error'); return; }
+    uploadedFile = file;
+    filenameEl.textContent = file.name;
+    sizeEl.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+    preview.hidden = false;
+    // Auto-upload to /api/uploads — returns { ok, url, upload: { cloudinaryUrl, url } }
+    // The API now returns both a top-level `url` and a nested `upload.url` /
+    // `upload.cloudinaryUrl` for backward compatibility.
+    var formData = new FormData();
+    formData.append('file', file);
+    fetch('/api/uploads', { method: 'POST', body: formData })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.ok) {
+          // Read the URL from either the top-level `url` or the nested `upload.cloudinaryUrl` / `upload.url`
+          var url = data.url || (data.upload && (data.upload.cloudinaryUrl || data.upload.url)) || '';
+          if (url) {
+            uploadedFileUrl = url;
+            window.rf?.toast('File uploaded', 'success');
+          } else {
+            window.rf?.toast('Upload succeeded but no file URL returned', 'warning');
+          }
+        } else {
+          window.rf?.toast('Upload failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+      })
+      .catch(function(e) { window.rf?.toast('Upload failed: ' + e.message, 'error'); });
+  }
+
+  removeBtn?.addEventListener('click', function() {
+    uploadedFile = null; uploadedFileUrl = ''; preview.hidden = true; fileInput.value = '';
+  });
+
+  // Form submit
+  var form = document.getElementById('upload-form');
+  var errBox = document.getElementById('form-error');
+  var successBox = document.getElementById('form-success');
+  var submitBtn = document.getElementById('submit-btn');
+
+  form?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    errBox.hidden = true; successBox.hidden = true;
+    var fd = new FormData(form);
+    var title = (fd.get('title') || '').toString().trim();
+    if (title.length < 3) { errBox.textContent = 'Title must be at least 3 characters'; errBox.hidden = false; return; }
+    if (!uploadedFileUrl) { errBox.textContent = 'Please upload a file first'; errBox.hidden = false; return; }
+
+    // Parse authors
+    var authorsRaw = (fd.get('authors') || '').toString().trim();
+    var authors = [];
+    if (authorsRaw) {
+      authors = authorsRaw.split('\n').filter(Boolean).map(function(line) {
+        var parts = line.split('|').map(function(s) { return s.trim(); });
+        return { name: parts[0] || 'Unknown', orcid: parts[1] || '', affiliation: parts[2] || '' };
+      });
+    }
+
+    var keywords = (fd.get('keywords') || '').toString().split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+
+    var body = {
+      title: title,
+      abstract: (fd.get('abstract') || '').toString(),
+      authors: authors,
+      doi: (fd.get('doi') || '').toString(),
+      year: parseInt(fd.get('year'), 10) || new Date().getFullYear(),
+      documentType: (fd.get('documentType') || 'other').toString(),
+      subject: (fd.get('subject') || '').toString(),
+      keywords: keywords,
+      license: (fd.get('license') || 'cc-by').toString(),
+      fileUrl: uploadedFileUrl,
+      fileSize: uploadedFile ? uploadedFile.size : 0,
+      language: (fd.get('language') || 'en').toString(),
+    };
+
+    submitBtn.disabled = true; submitBtn.textContent = 'Uploading...';
+    try {
+      var res = await fetch('/api/lib/papers', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      var data = await res.json();
+      if (data.ok) {
+        successBox.textContent = 'Paper uploaded successfully! Redirecting...';
+        successBox.hidden = false;
+        setTimeout(function() { window.location.href = '/app/lib/papers/' + data.paperId; }, 1200);
+      } else {
+        errBox.textContent = data.error || 'Upload failed'; errBox.hidden = false;
+        submitBtn.disabled = false; submitBtn.textContent = 'Upload paper';
+      }
+    } catch (e) {
+      errBox.textContent = 'Network error: ' + e.message; errBox.hidden = false;
+      submitBtn.disabled = false; submitBtn.textContent = 'Upload paper';
+    }
+  });
+</script> 

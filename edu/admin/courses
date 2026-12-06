@@ -1,0 +1,689 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><!-- BismiLLAH: BirrStack fleet runtime — config, seam, and the area's client session guard. --><script src="/app-config.js"></script><script src="/fleet-seam.js"></script><script>
+      // Client session guard (static tier): the frontmatter gates are neutralized
+      // for the pure-static build; THIS guard owns the routing here. The node
+      // tier keeps its server-side gates (the seam sleeps without app-config.js).
+      window.__RF_GUARD_ROLE__ = 'admin';
+      (function () {
+        function run() {
+          if (!window.__RF_SEAM__ || !window.__RF_SEAM__.onStaticTier) return;
+          window.__RF_SEAM__.me().then(function (s) {
+            window.__RF_SESSION__ = s;
+            try { document.dispatchEvent(new CustomEvent('rf:session-ready', { detail: s })); } catch (e) {}
+            if (!s) { window.__RF_SEAM__.redirectToSignin('session-expired'); return; }
+            if (window.__RF_GUARD_ROLE__ === 'admin' && s.user && s.user.role !== 'admin') { location.href = '/app'; return; }
+            try { document.documentElement.setAttribute('data-authed', '1'); } catch (e) {}
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+      })();
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Content Management — ResearchEdu Admin</title><meta name="theme-color" content="#181F25"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('rf-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.Bjtrhmty.css"></head> <body class="edu-admin-body"> <a href="#edu-admin-main" class="edu-skip-link">Skip to content</a> <!-- Sidebar overlay (mobile) --> <div class="edu-sidebar-overlay" id="edu-admin-sidebar-overlay" hidden></div> <!-- Sidebar --> <aside class="edu-admin-sidebar" id="edu-admin-sidebar" aria-label="Edu admin navigation"> <div class="edu-admin-sidebar-header safe-top"> <span class="edu-brand-mark" aria-hidden="true"> <svg width="28" height="28" viewBox="0 0 256 256" fill="none"> <path d="M128 24 L216 64 V128 C216 176 184 212 128 232 C72 212 40 176 40 128 V64 Z" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round"></path> <path d="M80 76 L128 56 L176 76 L128 96 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path> <path d="M176 76 L176 108" stroke="#F2B91C" stroke-width="6" stroke-linecap="round"></path> <circle cx="176" cy="112" r="8" fill="#F2B91C"></circle> <rect x="84" y="104" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="128" width="50" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="152" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="104" width="10" height="58" rx="5" fill="currentColor"></rect> </svg> </span> <div> <div class="edu-sidebar-title">ResearchEdu</div> <div class="edu-sidebar-subtitle">Admin Console</div> </div> </div> <nav class="edu-admin-sidebar-nav"> <a href="/edu/admin" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="9" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="3" width="7" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="14" y="12" width="7" height="9" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="16" width="7" height="5" rx="1" stroke="currentColor" stroke-width="1.6" fill="none"/></svg> </span> <span>Dashboard</span> </a><a href="/edu/admin/users" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Users &amp; Roles</span> </a><a href="/edu/admin/courses" class="edu-nav-item active" aria-current="page"> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5M22 10v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Courses</span> </a><a href="/edu/admin/wiki" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h12a4 4 0 014 4v12a0 0 0 010 0H8a4 4 0 01-4-4V4zM4 16h12M8 4v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Wiki Moderation</span> </a><a href="/edu/admin/talks" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 10l6-3v10l-6-3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg> </span> <span>Talks</span> </a><a href="/edu/admin/mentors" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Mentors</span> </a><a href="/edu/admin/challenges" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V2h12v7M6 9a4 4 0 00-4 4v9h20v-9a4 4 0 00-4-4M6 9h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Challenges</span> </a><a href="/edu/admin/analytics" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18M7 14l4-4 4 3 5-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Analytics</span> </a><a href="/edu/admin/audit" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zM14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Audit Log</span> </a><a href="/edu/admin/feature-flags" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg> </span> <span>Feature Flags</span> </a> </nav> <div class="edu-admin-sidebar-footer"> <a href="/edu" class="edu-nav-item"> <span class="nav-icon" aria-hidden="true"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Back to Edu</span> </a> <a href="/api/auth/signout" class="edu-nav-item" data-signout> <span class="nav-icon" aria-hidden="true"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Sign out</span> </a> </div> </aside> <!-- Main --> <div class="edu-admin-main"> <header class="edu-admin-header safe-top"> <button type="button" class="icon-btn" id="edu-admin-sidebar-toggle" aria-label="Toggle sidebar"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"> <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path> </svg> </button> <h1 style="font-size:var(--fs-md);font-weight:var(--fw-bold);letter-spacing:-0.02em;color:var(--color-text);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Content Management</h1> <div style="display:flex;align-items:center;gap:var(--space-2);"> <button type="button" class="icon-btn theme-toggle" aria-label="Toggle dark mode" data-theme-toggle> <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none"> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"></circle> <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> </svg> <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none"> <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"></path> </svg> </button> <a href="/edu/profile" class="avatar-btn" aria-label="Your profile"> <span class="avatar-initials">G</span> </a> </div> </header> <main id="edu-admin-main" class="edu-admin-content">  <div class="edu-page-header"> <h1 class="edu-page-title">Content management</h1> <p class="edu-page-subtitle">Author courses, curricula, quizzes, wiki, challenges, and mentors — a fully fledged CMS.</p> </div> <div class="edu-tabs" style="margin-bottom:var(--space-4);"> <a href="/edu/admin/courses?tab=courses" class="edu-tab-item active">Courses (0)</a> <a href="/edu/admin/courses?tab=wiki" class="edu-tab-item ">Wiki (0)</a> <a href="/edu/admin/courses?tab=talks" class="edu-tab-item ">Talks (0)</a> <a href="/edu/admin/courses?tab=challenges" class="edu-tab-item ">Challenges (0)</a> <a href="/edu/admin/courses?tab=mentors" class="edu-tab-item ">Mentors (0)</a> </div> <div> <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3);"> <p style="color:var(--color-text-secondary);font-size:var(--fs-sm);margin:0;">Every course ships a full curriculum builder and per-lesson quiz authoring.</p> <button class="edu-btn edu-btn-primary" onclick="openCourseEditor(null)">+ New course</button> </div> <div class="edu-card" style="overflow:hidden;"> <div style="overflow-x:auto;"> <table style="width:100%;border-collapse:collapse;font-size:var(--fs-sm);"> <thead><tr style="background:var(--color-bg-sunken);border-bottom:1px solid var(--color-border);"> <th style="text-align:left;padding:var(--space-3);">Title</th> <th style="text-align:left;padding:var(--space-3);">Difficulty</th> <th style="text-align:left;padding:var(--space-3);">Status</th> <th style="text-align:right;padding:var(--space-3);">Enrolled</th> <th style="text-align:left;padding:var(--space-3);">Price</th> <th style="text-align:left;padding:var(--space-3);">Actions</th> </tr></thead> <tbody>  </tbody> </table> </div> </div> </div> <div id="course-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title"> <div class="cms-modal-head"> <h2 id="cm-title" class="cms-modal-title">Course editor</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('course-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Title *</span><input id="cm_title" class="cms-input" placeholder="Course title"></label> <label class="cms-field"><span>Slug (auto from title when empty)</span><input id="cm_slug" class="cms-input" placeholder="course-slug"></label> <label class="cms-field"><span>Subtitle</span><input id="cm_subtitle" class="cms-input" placeholder="One-line promise"></label> <label class="cms-field"><span>Category</span><input id="cm_category" class="cms-input" placeholder="e.g. Data Science"></label> <label class="cms-field"><span>Difficulty</span> <select id="cm_difficulty" class="cms-input"><option>beginner</option><option>intermediate</option><option>advanced</option></select> </label> <label class="cms-field"><span>Language</span><input id="cm_language" class="cms-input" value="English"></label> <label class="cms-field"><span>Cover image URL</span><input id="cm_cover" class="cms-input" placeholder="https://…"></label> <label class="cms-field"><span>Duration (minutes)</span><input id="cm_duration" class="cms-input" type="number" min="0" value="0"></label> </div> <label class="cms-field"><span>Description (markdown)</span><textarea id="cm_description" class="cms-input" rows="4" placeholder="What this course teaches…"></textarea></label> <div class="cms-grid2"> <label class="cms-field"><span>Outcomes (one per line)</span><textarea id="cm_outcomes" class="cms-input" rows="4"></textarea></label> <label class="cms-field"><span>Requirements (one per line)</span><textarea id="cm_requirements" class="cms-input" rows="4"></textarea></label> </div> <div class="cms-grid2"> <label class="cms-field"><span>Tags (comma separated)</span><input id="cm_tags" class="cms-input" placeholder="ml, python, research"></label> <label class="cms-field"><span>Pricing</span> <div style="display:flex;gap:8px;align-items:center;"> <label style="display:flex;gap:4px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="cm_is_free"> Free</label> <input id="cm_price" class="cms-input" type="number" min="0" step="0.01" placeholder="Price when paid"> <input id="cm_currency" class="cms-input" style="max-width:80px;" value="USD"> </div> </label> <label class="cms-field"><span style="display:flex;gap:6px;align-items:center;"><input type="checkbox" id="cm_cert"> Offers a certificate</span></label> </div> </div> <div class="cms-modal-foot"> <span id="cm-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('course-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" id="cm-save" onclick="saveCourse()">Save course</button> </div> </div> </div>  <div id="curriculum-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal cms-modal-wide" role="dialog" aria-modal="true" aria-labelledby="cur-title"> <div class="cms-modal-head"> <h2 id="cur-title" class="cms-modal-title">Curriculum builder</h2> <div style="display:flex;gap:8px;"> <button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="addModule()">+ Module</button> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('curriculum-modal')">Close</button> </div> </div> <div class="cms-modal-body" id="curriculum-body"> <p style="color:var(--color-text-secondary);font-size:var(--fs-sm);">Loading curriculum…</p> </div> </div> </div>  <div id="lesson-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="les-title"> <div class="cms-modal-head"> <h2 id="les-title" class="cms-modal-title">Lesson editor</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('lesson-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Title *</span><input id="les_title" class="cms-input"></label> <label class="cms-field"><span>Module</span><select id="les_module" class="cms-input"></select></label> <label class="cms-field"><span>Type</span> <select id="les_type" class="cms-input"><option value="text">text</option><option value="video">video</option><option value="reading">reading</option><option value="assignment">assignment</option><option value="live">live</option></select> </label> <label class="cms-field"><span>Duration (minutes)</span><input id="les_minutes" class="cms-input" type="number" min="0" value="10"></label> <label class="cms-field" style="grid-column:1/-1;"><span>Video URL (YouTube/Vimeo embed or direct)</span><input id="les_video" class="cms-input" placeholder="https://youtube.com/watch?v=…"></label> </div> <label class="cms-field"><span>Body (markdown)</span><textarea id="les_body" class="cms-input" rows="8" placeholder="The lesson content…"></textarea></label> <div style="display:flex;gap:16px;flex-wrap:wrap;"> <label style="display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="les_preview"> Free preview lesson</label> <label style="display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="les_published" checked> Published</label> <label style="display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="les_required" checked> Required for completion</label> </div> </div> <div class="cms-modal-foot"> <span id="les-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('lesson-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" onclick="saveLesson()">Save lesson</button> </div> </div> </div>  <div id="quiz-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal cms-modal-wide" role="dialog" aria-modal="true" aria-labelledby="quiz-title"> <div class="cms-modal-head"> <h2 id="quiz-title" class="cms-modal-title">Quiz builder</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('quiz-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Quiz title</span><input id="qz_title" class="cms-input" value="Lesson quiz"></label> <label class="cms-field"><span>Pass threshold (%)</span><input id="qz_pass" class="cms-input" type="number" min="1" max="100" value="70"></label> <label class="cms-field"><span>Max attempts (0 = unlimited)</span><input id="qz_attempts" class="cms-input" type="number" min="0" value="0"></label> <label class="cms-field"><span>Time limit (minutes, 0 = none)</span><input id="qz_time" class="cms-input" type="number" min="0" value="0"></label> </div> <div style="display:flex;gap:16px;margin-bottom:var(--space-3);flex-wrap:wrap;"> <label style="display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="qz_shuffle"> Shuffle questions</label> <label style="display:flex;gap:6px;align-items:center;font-size:var(--fs-sm);"><input type="checkbox" id="qz_answers" checked> Show answers after submit</label> </div> <div id="qz-questions" style="display:flex;flex-direction:column;gap:var(--space-3);"></div> <button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="addQuizQuestion()">+ Question</button> </div> <div class="cms-modal-foot"> <span id="qz-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('quiz-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" onclick="saveQuiz()">Save quiz</button> </div> </div> </div>  <div id="wiki-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="wk-title"> <div class="cms-modal-head"> <h2 id="wk-title" class="cms-modal-title">Wiki article editor</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('wiki-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Title *</span><input id="wk_title" class="cms-input"></label> <label class="cms-field"><span>Slug (auto when empty)</span><input id="wk_slug" class="cms-input"></label> </div> <label class="cms-field"><span>Body (markdown)</span><textarea id="wk_body" class="cms-input" rows="10"></textarea></label> <div class="cms-grid2"> <label class="cms-field"><span>Tags (comma separated)</span><input id="wk_tags" class="cms-input"></label> <label class="cms-field"><span>Status</span> <select id="wk_status" class="cms-input"><option value="published">published</option><option value="draft">draft</option><option value="archived">archived</option></select> </label> </div> </div> <div class="cms-modal-foot"> <span id="wk-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('wiki-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" onclick="saveWiki()">Save article</button> </div> </div> </div>  <div id="challenge-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="ch-title"> <div class="cms-modal-head"> <h2 id="ch-title" class="cms-modal-title">Challenge editor</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('challenge-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Title *</span><input id="ch_title" class="cms-input"></label> <label class="cms-field"><span>Slug (auto when empty)</span><input id="ch_slug" class="cms-input"></label> <label class="cms-field"><span>Type</span> <select id="ch_type" class="cms-input"><option value="research">research</option><option value="data">data</option><option value="innovation">innovation</option><option value="community">community</option></select> </label> <label class="cms-field"><span>Status</span> <select id="ch_status" class="cms-input"><option value="draft">draft</option><option value="active">active</option><option value="judging">judging</option><option value="completed">completed</option><option value="archived">archived</option></select> </label> <label class="cms-field"><span>Format</span><input id="ch_format" class="cms-input" placeholder="individual / teams of 2-4"></label> <label class="cms-field"><span>Prize pool</span><input id="ch_prize" class="cms-input" type="number" min="0" step="0.01" value="0"></label> <label class="cms-field"><span>Submission deadline</span><input id="ch_deadline" class="cms-input" type="date"></label> <label class="cms-field"><span>Cover image URL</span><input id="ch_cover" class="cms-input"></label> </div> <label class="cms-field"><span>Description (markdown)</span><textarea id="ch_description" class="cms-input" rows="6"></textarea></label> </div> <div class="cms-modal-foot"> <span id="ch-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('challenge-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" onclick="saveChallenge()">Save challenge</button> </div> </div> </div>  <div id="mentor-modal" class="cms-modal-backdrop" hidden> <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="mt-title"> <div class="cms-modal-head"> <h2 id="mt-title" class="cms-modal-title">Mentor profile editor</h2> <button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="closeModal('mentor-modal')">Close</button> </div> <div class="cms-modal-body"> <div class="cms-grid2"> <label class="cms-field"><span>Title / name *</span><input id="mt_title" class="cms-input"></label> <label class="cms-field"><span>Affiliation</span><input id="mt_affiliation" class="cms-input"></label> <label class="cms-field"><span>Status</span> <select id="mt_status" class="cms-input"><option value="pending">pending</option><option value="approved">approved</option><option value="suspended">suspended</option></select> </label> <label class="cms-field"><span>Hourly rate (0 = volunteer)</span><input id="mt_rate" class="cms-input" type="number" min="0" value="0"></label> <label class="cms-field" style="grid-column:1/-1;"><span>Avatar URL</span><input id="mt_avatar" class="cms-input"></label> </div> <label class="cms-field"><span>Bio (markdown)</span><textarea id="mt_bio" class="cms-input" rows="5"></textarea></label> </div> <div class="cms-modal-foot"> <span id="mt-error" class="cms-error" role="alert"></span> <button class="edu-btn edu-btn-ghost" onclick="closeModal('mentor-modal')">Cancel</button> <button class="edu-btn edu-btn-primary" onclick="saveMentor()">Save mentor</button> </div> </div> </div> <style>
+    .cms-modal-backdrop { position:fixed; inset:0; background:rgba(10,14,12,.55); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+    .cms-modal { background:var(--color-surface); border:1px solid var(--color-border); border-radius:14px; width:min(720px, 100%); max-height:90vh; display:flex; flex-direction:column; box-shadow:0 24px 64px rgba(0,0,0,.25); }
+    .cms-modal-wide { width:min(980px, 100%); }
+    .cms-modal-head { display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); border-bottom:1px solid var(--color-border); }
+    .cms-modal-title { font-size:var(--fs-lg); font-weight:var(--fw-bold); margin:0; }
+    .cms-modal-body { padding:var(--space-4); overflow-y:auto; display:flex; flex-direction:column; gap:var(--space-3); }
+    .cms-modal-foot { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:var(--space-4); border-top:1px solid var(--color-border); }
+    .cms-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); }
+    @media (max-width:640px){ .cms-grid2 { grid-template-columns:1fr; } }
+    .cms-field { display:flex; flex-direction:column; gap:4px; font-size:var(--fs-sm); color:var(--color-text-secondary); }
+    .cms-input { background:var(--color-bg); border:1px solid var(--color-border); border-radius:8px; padding:8px 10px; font-size:var(--fs-sm); color:var(--color-text); width:100%; }
+    .cms-input:focus { outline:2px solid var(--color-primary); outline-offset:-1px; }
+    .cms-error { color:var(--color-danger); font-size:var(--fs-sm); margin-right:auto; }
+    .cms-module { border:1px solid var(--color-border); border-radius:12px; overflow:hidden; }
+    .cms-module-head { display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--color-bg-sunken); }
+    .cms-lesson-row { display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--color-border); font-size:var(--fs-sm); }
+    .cms-quiz-badge { font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px; background:var(--color-accent-soft, rgba(47,111,79,.12)); color:var(--color-primary); }
+  </style> <script>
+    // ── CMS state + shared helpers ───────────────────────────────────────────
+    var CMS = {
+      courses: {coursesJson},
+      wiki: {wikiJson},
+      challenges: {challengesJson},
+      mentors: {mentorsJson},
+      editingCourseId: null,
+      curriculum: null,       // {course, modules, lessons, quizzes}
+      curriculumCourseId: null,
+      editingLessonId: null,
+      editingLessonModuleId: null,
+      quizLessonId: null,
+      quizState: null,
+      editingWikiId: null,
+      editingChallengeId: null,
+      editingMentorId: null,
+    };
+
+    function toast(msg, kind) {
+      if (typeof eduToast !== 'undefined') eduToast(msg, kind || 'success');
+      else if (window.rf && window.rf.toast) window.rf.toast(msg, kind || 'success');
+    }
+    function slugify(s) {
+      return String(s || '').toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function openModal(id) { var m = document.getElementById(id); if (m) m.hidden = false; }
+    function closeModal(id) { var m = document.getElementById(id); if (m) m.hidden = true; }
+    async function api(path, opts) {
+      var res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+      var text = await res.text();
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+      if (!res.ok) throw new Error((data && data.error && data.error.message) || ('HTTP ' + res.status));
+      return data || {};
+    }
+
+    // ── existing status actions (unchanged contracts) ────────────────────────
+    async function manageCourse(id, action) {
+      if (!confirm(action.charAt(0).toUpperCase() + action.slice(1) + ' this course?')) return;
+      try {
+        var body = { action: action };
+        if (action === 'publish') body.status = 'published';
+        if (action === 'unpublish') body.status = 'draft';
+        if (action === 'delete') body.status = 'archived';
+        var data = await api('/api/edu/admin/courses/' + id, { method: 'PATCH', body: JSON.stringify(body) });
+        if (data.ok) { toast('Course ' + (body.status ? 'set to ' + body.status : action + 'd'), 'success'); setTimeout(function(){ location.reload(); }, 700); }
+        else toast(data.error || 'Failed', 'error');
+      } catch (e) { toast(e.message || 'Network error', 'error'); }
+    }
+    async function manageWiki(id, action) {
+      if (!confirm(action.charAt(0).toUpperCase() + action.slice(1) + ' this article?')) return;
+      try {
+        var body = { action: action };
+        if (action === 'delete') body.action = 'archive';
+        if (action === 'lock') body.action = 'protect';
+        var data = await api('/api/edu/admin/wiki/' + id, { method: 'PATCH', body: JSON.stringify(body) });
+        if (data.ok) { toast('Article updated', 'success'); setTimeout(function(){ location.reload(); }, 700); }
+        else toast(data.error || 'Failed', 'error');
+      } catch (e) { toast(e.message || 'Network error', 'error'); }
+    }
+    async function manageMentor(id, action) {
+      if (!confirm(action.charAt(0).toUpperCase() + action.slice(1) + ' this mentor?')) return;
+      try {
+        var statusMap = { approve: 'approved', reject: 'suspended', suspend: 'suspended' };
+        var data = await api('/api/edu/admin/mentors/' + id, { method: 'PATCH', body: JSON.stringify({ action: action, status: statusMap[action] }) });
+        if (data.ok) { toast('Mentor ' + action + 'd', 'success'); setTimeout(function(){ location.reload(); }, 700); }
+        else toast(data.error || 'Failed', 'error');
+      } catch (e) { toast(e.message || 'Network error', 'error'); }
+    }
+
+    // ── COURSE EDITOR ────────────────────────────────────────────────────────
+    async function openCourseEditor(courseId) {
+      CMS.editingCourseId = courseId || null;
+      document.getElementById('cm-error').textContent = '';
+      var ids = ['cm_title','cm_slug','cm_subtitle','cm_category','cm_cover','cm_description','cm_outcomes','cm_requirements','cm_tags'];
+      ids.forEach(function(x){ document.getElementById(x).value = ''; });
+      document.getElementById('cm_difficulty').value = 'beginner';
+      document.getElementById('cm_language').value = 'English';
+      document.getElementById('cm_duration').value = '0';
+      document.getElementById('cm_is_free').checked = true;
+      document.getElementById('cm_price').value = '';
+      document.getElementById('cm_currency').value = 'USD';
+      document.getElementById('cm_cert').checked = false;
+      document.getElementById('cm-save').textContent = courseId ? 'Save changes' : 'Create course';
+      if (courseId) {
+        try {
+          var d = await api('/api/edu/admin/courses/' + courseId);
+          var c = d.course || {};
+          document.getElementById('cm_title').value = c.title || '';
+          document.getElementById('cm_slug').value = c.slug || '';
+          document.getElementById('cm_subtitle').value = c.subtitle || '';
+          document.getElementById('cm_category').value = c.category || '';
+          document.getElementById('cm_difficulty').value = (c.difficulty || 'beginner').toLowerCase();
+          document.getElementById('cm_language').value = c.language || 'English';
+          document.getElementById('cm_cover').value = c.cover_image_url || '';
+          document.getElementById('cm_duration').value = c.duration_minutes || 0;
+          document.getElementById('cm_description').value = c.description || '';
+          var outcomes = c.outcomes_json; try { outcomes = typeof outcomes === 'string' ? JSON.parse(outcomes || '[]') : (outcomes || []); } catch(e) { outcomes = []; }
+          var reqs = c.requirements_json; try { reqs = typeof reqs === 'string' ? JSON.parse(reqs || '[]') : (reqs || []); } catch(e) { reqs = []; }
+          document.getElementById('cm_outcomes').value = (Array.isArray(outcomes) ? outcomes : []).join('\n');
+          document.getElementById('cm_requirements').value = (Array.isArray(reqs) ? reqs : []).join('\n');
+          var tags = c.tags_json; try { tags = typeof tags === 'string' ? JSON.parse(tags || '[]') : (tags || []); } catch(e) { tags = []; }
+          document.getElementById('cm_tags').value = (Array.isArray(tags) ? tags : []).join(', ');
+          document.getElementById('cm_is_free').checked = c.is_free === true || c.is_free === 'true';
+          document.getElementById('cm_price').value = c.is_free === true || c.is_free === 'true' ? '' : (c.price || '');
+          document.getElementById('cm_currency').value = c.currency || 'USD';
+          document.getElementById('cm_cert').checked = c.has_certificate === true || c.has_certificate === 'true';
+        } catch (e) { toast('Could not load the course: ' + e.message, 'error'); }
+      }
+      openModal('course-modal');
+    }
+    async function saveCourse() {
+      var err = document.getElementById('cm-error');
+      err.textContent = '';
+      var title = document.getElementById('cm_title').value.trim();
+      if (!title) { err.textContent = 'Title is required.'; return; }
+      var slug = document.getElementById('cm_slug').value.trim() || slugify(title);
+      var isFree = document.getElementById('cm_is_free').checked;
+      var payload = {
+        title: title, slug: slug,
+        subtitle: document.getElementById('cm_subtitle').value.trim(),
+        category: document.getElementById('cm_category').value.trim(),
+        difficulty: document.getElementById('cm_difficulty').value,
+        language: document.getElementById('cm_language').value.trim() || 'English',
+        cover_image_url: document.getElementById('cm_cover').value.trim(),
+        duration_minutes: Number(document.getElementById('cm_duration').value) || 0,
+        description: document.getElementById('cm_description').value,
+        outcomes_json: JSON.stringify(document.getElementById('cm_outcomes').value.split('\n').map(function(x){return x.trim();}).filter(Boolean)),
+        requirements_json: JSON.stringify(document.getElementById('cm_requirements').value.split('\n').map(function(x){return x.trim();}).filter(Boolean)),
+        tags_json: JSON.stringify(document.getElementById('cm_tags').value.split(',').map(function(x){return x.trim();}).filter(Boolean)),
+        is_free: isFree,
+        price: isFree ? 0 : Number(document.getElementById('cm_price').value) || 0,
+        currency: document.getElementById('cm_currency').value.trim() || 'USD',
+        has_certificate: document.getElementById('cm_cert').checked,
+      };
+      try {
+        if (CMS.editingCourseId) {
+          await api('/api/edu/admin/courses/' + CMS.editingCourseId, { method: 'PATCH', body: JSON.stringify(payload) });
+          toast('Course saved', 'success');
+        } else {
+          payload.status = 'draft';
+          await api('/api/edu/admin/courses', { method: 'POST', body: JSON.stringify({ data: payload }) });
+          toast('Course created — open Curriculum to build it', 'success');
+        }
+        closeModal('course-modal');
+        setTimeout(function(){ location.reload(); }, 700);
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+
+    // ── CURRICULUM BUILDER ───────────────────────────────────────────────────
+    async function openCurriculum(courseId) {
+      CMS.curriculumCourseId = courseId;
+      CMS.curriculum = null;
+      openModal('curriculum-modal');
+      document.getElementById('curriculum-body').innerHTML = '<p style="color:var(--color-text-secondary);font-size:var(--fs-sm);">Loading curriculum…</p>';
+      try {
+        var d = await api('/api/edu/admin/courses/' + courseId);
+        CMS.curriculum = d;
+        var c = d.course || {};
+        document.getElementById('cur-title').textContent = 'Curriculum — ' + (c.title || 'course');
+        renderCurriculum();
+      } catch (e) {
+        document.getElementById('curriculum-body').innerHTML = '<p style="color:var(--color-danger);font-size:var(--fs-sm);">Could not load: ' + esc(e.message) + '</p>';
+      }
+    }
+    function lessonsOf(moduleId) {
+      return (CMS.curriculum.lessons || []).filter(function(l){ return String(l.module_id || '') === String(moduleId); });
+    }
+    function quizOf(lessonId) {
+      return (CMS.curriculum.quizzes || []).find(function(q){ return String(q.lesson_id || '') === String(lessonId); }) || null;
+    }
+    function renderCurriculum() {
+      var body = document.getElementById('curriculum-body');
+      var mods = CMS.curriculum.modules || [];
+      if (!mods.length) {
+        body.innerHTML = '<p style="color:var(--color-text-secondary);font-size:var(--fs-sm);">No modules yet — add the first module to start building.</p>';
+        return;
+      }
+      var html = '';
+      mods.forEach(function(m, mi) {
+        var lessons = lessonsOf(m.id);
+        html += '<div class="cms-module" data-module="' + esc(m.id) + '">' +
+          '<div class="cms-module-head">' +
+            '<strong style="font-size:var(--fs-sm);">Module ' + (mi + 1) + '</strong>' +
+            '<input class="cms-input" style="flex:1;min-width:120px;" value="' + esc(m.title || '') + '" data-role="module-title" aria-label="Module title">' +
+            '<button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="saveModuleTitle(\'' + esc(m.id) + '\')">Save</button>' +
+            '<button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="openLessonEditor(null, \'' + esc(m.id) + '\')">+ Lesson</button>' +
+            '<button class="edu-btn edu-btn-ghost edu-btn-sm" style="color:var(--color-danger);" onclick="deleteModule(\'' + esc(m.id) + '\')">Delete</button>' +
+          '</div>';
+        if (!lessons.length) {
+          html += '<div class="cms-lesson-row" style="color:var(--color-text-secondary);">No lessons yet</div>';
+        } else {
+          lessons.forEach(function(l, li) {
+            var quiz = quizOf(l.id);
+            html += '<div class="cms-lesson-row">' +
+              '<span style="color:var(--color-text-secondary);width:22px;">' + (li + 1) + '.</span>' +
+              '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(l.title || 'Untitled') +
+                (String(l.is_published) === 'true' ? '' : ' <span class="edu-pill edu-pill-warning" style="font-size:9px;">draft</span>') +
+                (String(l.is_preview) === 'true' ? ' <span class="edu-pill" style="font-size:9px;">preview</span>' : '') +
+              '</span>' +
+              (quiz ? '<span class="cms-quiz-badge">quiz: ' + (quiz.questions || []).length + 'Q</span>' : '') +
+              '<button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="openLessonEditor(\'' + esc(l.id) + '\', \'' + esc(m.id) + '\')">Edit</button>' +
+              '<button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="openQuizBuilder(\'' + esc(l.id) + '\')">Quiz</button>' +
+              '<button class="edu-btn edu-btn-ghost edu-btn-sm" style="color:var(--color-danger);" onclick="deleteLesson(\'' + esc(l.id) + '\')">Del</button>' +
+            '</div>';
+          });
+        }
+        html += '</div>';
+      });
+      body.innerHTML = html;
+    }
+    async function addModule() {
+      if (!CMS.curriculumCourseId) return;
+      var title = prompt('Module title:');
+      if (!title || !title.trim()) return;
+      try {
+        var position = (CMS.curriculum.modules || []).length + 1;
+        var d = await api('/api/edu/admin/modules', { method: 'POST', body: JSON.stringify({ data: { course_id: CMS.curriculumCourseId, title: title.trim(), position: position } }) });
+        CMS.curriculum.modules.push((d.data || d.module || d));
+        renderCurriculum();
+        toast('Module added', 'success');
+      } catch (e) { toast(e.message || 'Could not add module', 'error'); }
+    }
+    async function saveModuleTitle(moduleId) {
+      var row = document.querySelector('.cms-module[data-module="' + moduleId + '"]');
+      var input = row && row.querySelector('[data-role="module-title"]');
+      var title = input ? input.value.trim() : '';
+      if (!title) { toast('Module title cannot be empty', 'error'); return; }
+      try {
+        await api('/api/edu/admin/modules', { method: 'PUT', body: JSON.stringify({ data: { id: moduleId, title: title } }) });
+        var m = (CMS.curriculum.modules || []).find(function(x){ return String(x.id) === String(moduleId); });
+        if (m) m.title = title;
+        toast('Module renamed', 'success');
+      } catch (e) { toast(e.message || 'Rename failed', 'error'); }
+    }
+    async function deleteModule(moduleId) {
+      if (!confirm('Delete this module AND its lessons?')) return;
+      try {
+        var lessons = lessonsOf(moduleId);
+        for (var i = 0; i < lessons.length; i++) {
+          await api('/api/edu/admin/lessons?id=' + encodeURIComponent(lessons[i].id), { method: 'DELETE' });
+        }
+        await api('/api/edu/admin/modules?id=' + encodeURIComponent(moduleId), { method: 'DELETE' });
+        CMS.curriculum.modules = (CMS.curriculum.modules || []).filter(function(x){ return String(x.id) !== String(moduleId); });
+        CMS.curriculum.lessons = (CMS.curriculum.lessons || []).filter(function(x){ return String(x.module_id || '') !== String(moduleId); });
+        renderCurriculum();
+        toast('Module deleted', 'success');
+      } catch (e) { toast(e.message || 'Delete failed', 'error'); }
+    }
+
+    // ── LESSON EDITOR ────────────────────────────────────────────────────────
+    function openLessonEditor(lessonId, moduleId) {
+      CMS.editingLessonId = lessonId || null;
+      CMS.editingLessonModuleId = moduleId || null;
+      document.getElementById('les-error').textContent = '';
+      var sel = document.getElementById('les_module');
+      sel.innerHTML = (CMS.curriculum.modules || []).map(function(m, i) {
+        return '<option value="' + esc(m.id) + '">Module ' + (i + 1) + ' — ' + esc(m.title || '') + '</option>';
+      }).join('');
+      var ids = ['les_title','les_video','les_body'];
+      ids.forEach(function(x){ document.getElementById(x).value = ''; });
+      document.getElementById('les_type').value = 'text';
+      document.getElementById('les_minutes').value = '10';
+      document.getElementById('les_preview').checked = false;
+      document.getElementById('les_published').checked = true;
+      document.getElementById('les_required').checked = true;
+      if (lessonId) {
+        var l = (CMS.curriculum.lessons || []).find(function(x){ return String(x.id) === String(lessonId); });
+        if (l) {
+          document.getElementById('les_title').value = l.title || '';
+          document.getElementById('les_module').value = String(l.module_id || '');
+          document.getElementById('les_type').value = l.lesson_type || 'text';
+          document.getElementById('les_minutes').value = l.duration_minutes || 10;
+          document.getElementById('les_video').value = l.video_url || '';
+          document.getElementById('les_body').value = l.body || '';
+          document.getElementById('les_preview').checked = l.is_preview === true || l.is_preview === 'true';
+          document.getElementById('les_published').checked = l.is_published !== false && l.is_published !== 'false';
+          document.getElementById('les_required').checked = l.is_required !== false && l.is_required !== 'false';
+        }
+      } else {
+        sel.value = String(moduleId || (CMS.curriculum.modules || [])[0]?.id || '');
+      }
+      openModal('lesson-modal');
+    }
+    async function saveLesson() {
+      var err = document.getElementById('les-error');
+      err.textContent = '';
+      var title = document.getElementById('les_title').value.trim();
+      if (!title) { err.textContent = 'Title is required.'; return; }
+      var moduleId = document.getElementById('les_module').value;
+      var payload = {
+        course_id: CMS.curriculumCourseId,
+        module_id: moduleId,
+        title: title,
+        slug: slugify(title) + '-' + Math.random().toString(36).slice(2, 6),
+        lesson_type: document.getElementById('les_type').value,
+        body: document.getElementById('les_body').value,
+        video_url: document.getElementById('les_video').value.trim(),
+        duration_minutes: Number(document.getElementById('les_minutes').value) || 0,
+        is_preview: document.getElementById('les_preview').checked,
+        is_published: document.getElementById('les_published').checked,
+        is_required: document.getElementById('les_required').checked,
+      };
+      try {
+        if (CMS.editingLessonId) {
+          delete payload.slug;
+          await api('/api/edu/admin/lessons', { method: 'PUT', body: JSON.stringify({ data: Object.assign({ id: CMS.editingLessonId }, payload) }) });
+          var l = (CMS.curriculum.lessons || []).find(function(x){ return String(x.id) === String(CMS.editingLessonId); });
+          if (l) Object.assign(l, payload);
+          toast('Lesson saved', 'success');
+        } else {
+          var siblings = lessonsOf(moduleId);
+          payload.position = siblings.length + 1;
+          var d = await api('/api/edu/admin/lessons', { method: 'POST', body: JSON.stringify({ data: payload }) });
+          CMS.curriculum.lessons.push((d.data || d.lesson || d));
+          toast('Lesson added', 'success');
+        }
+        closeModal('lesson-modal');
+        renderCurriculum();
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+    async function deleteLesson(lessonId) {
+      if (!confirm('Delete this lesson (and its quiz)?')) return;
+      try {
+        var quiz = quizOf(lessonId);
+        if (quiz) await api('/api/edu/admin/quiz-questions?quiz_id=' + encodeURIComponent(quiz.id), { method: 'DELETE' }).catch(function(){});
+        await api('/api/edu/admin/lessons?id=' + encodeURIComponent(lessonId), { method: 'DELETE' });
+        CMS.curriculum.lessons = (CMS.curriculum.lessons || []).filter(function(x){ return String(x.id) !== String(lessonId); });
+        renderCurriculum();
+        toast('Lesson deleted', 'success');
+      } catch (e) { toast(e.message || 'Delete failed', 'error'); }
+    }
+
+    // ── QUIZ BUILDER ─────────────────────────────────────────────────────────
+    async function openQuizBuilder(lessonId) {
+      CMS.quizLessonId = lessonId;
+      document.getElementById('qz-error').textContent = '';
+      document.getElementById('qz_title').value = 'Lesson quiz';
+      document.getElementById('qz_pass').value = '70';
+      document.getElementById('qz_attempts').value = '0';
+      document.getElementById('qz_time').value = '0';
+      document.getElementById('qz_shuffle').checked = false;
+      document.getElementById('qz_answers').checked = true;
+      document.getElementById('qz-questions').innerHTML = '';
+      var existing = quizOf(lessonId);
+      if (existing) {
+        document.getElementById('qz_title').value = existing.title || 'Lesson quiz';
+        document.getElementById('qz_pass').value = existing.passing_threshold || 70;
+        document.getElementById('qz_attempts').value = existing.max_attempts || 0;
+        document.getElementById('qz_time').value = existing.time_limit_minutes || 0;
+        document.getElementById('qz_shuffle').checked = existing.shuffle_questions === true || existing.shuffle_questions === 'true';
+        document.getElementById('qz_answers').checked = existing.show_answers_after !== false && existing.show_answers_after !== 'false';
+        var qs = existing.questions || [];
+        for (var i = 0; i < qs.length; i++) {
+          var options = []; var correct = [];
+          try { options = typeof qs[i].options_json === 'string' ? JSON.parse(qs[i].options_json || '[]') : (qs[i].options_json || []); } catch (e) {}
+          try { correct = typeof qs[i].correct_answers_json === 'string' ? JSON.parse(qs[i].correct_answers_json || '[]') : (qs[i].correct_answers_json || []); } catch (e) {}
+          addQuizQuestion({ question: qs[i].question || '', type: qs[i].question_type || 'multiple_choice', options: options, correct: correct, explanation: qs[i].explanation || '', points: qs[i].points || 1 });
+        }
+      }
+      if (!document.getElementById('qz-questions').children.length) addQuizQuestion();
+      openModal('quiz-modal');
+    }
+    function addQuizQuestion(seed) {
+      var wrap = document.getElementById('qz-questions');
+      var idx = wrap.children.length;
+      var q = seed || {};
+      var type = q.type || 'multiple_choice';
+      var options = q.options && q.options.length ? q.options : ['', '', '', ''];
+      var html = '<div class="cms-module" data-qidx="' + idx + '" style="padding:12px;display:flex;flex-direction:column;gap:8px;">' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<strong style="font-size:var(--fs-sm);">Question ' + (idx + 1) + '</strong>' +
+          '<select class="cms-input qz-type" style="max-width:180px;" aria-label="Question type">' +
+            '<option value="multiple_choice"' + (type === 'multiple_choice' ? ' selected' : '') + '>multiple choice</option>' +
+            '<option value="multiple_response"' + (type === 'multiple_response' ? ' selected' : '') + '>multiple response</option>' +
+            '<option value="true_false"' + (type === 'true_false' ? ' selected' : '') + '>true / false</option>' +
+            '<option value="short_answer"' + (type === 'short_answer' ? ' selected' : '') + '>short answer</option>' +
+          '</select>' +
+          '<input class="cms-input qz-points" type="number" min="1" value="' + (q.points || 1) + '" style="max-width:80px;" aria-label="Points">' +
+          '<button class="edu-btn edu-btn-ghost edu-btn-sm" style="color:var(--color-danger);margin-left:auto;" onclick="this.closest(\'.cms-module\').remove();renumberQuiz();">Remove</button>' +
+        '</div>' +
+        '<textarea class="cms-input qz-text" rows="2" placeholder="Question text *">' + esc(q.question || '') + '</textarea>' +
+        '<div class="qz-options" style="display:flex;flex-direction:column;gap:6px;">' +
+          options.map(function(o, oi) {
+            return '<div style="display:flex;gap:6px;align-items:center;">' +
+              '<input type="checkbox" class="qz-correct" ' + ((q.correct || []).indexOf(options[oi]) !== -1 ? 'checked' : '') + ' aria-label="Correct option">' +
+              '<input class="cms-input qz-option" value="' + esc(options[oi]) + '" placeholder="Option ' + (oi + 1) + '">' +
+              '<button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="this.parentElement.remove()" aria-label="Remove option">×</button>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div style="display:flex;gap:8px;"><button class="edu-btn edu-btn-secondary edu-btn-sm" onclick="addQuizOption(this)">+ Option</button></div>' +
+        '<input class="cms-input qz-explain" placeholder="Explanation (shown after submit)" value="' + esc(q.explanation || '') + '">' +
+      '</div>';
+      wrap.insertAdjacentHTML('beforeend', html);
+    }
+    function addQuizOption(btn) {
+      var opts = btn.parentElement.parentElement.querySelector('.qz-options');
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:6px;align-items:center;';
+      row.innerHTML = '<input type="checkbox" class="qz-correct" aria-label="Correct option">' +
+        '<input class="cms-input qz-option" placeholder="New option">' +
+        '<button class="edu-btn edu-btn-ghost edu-btn-sm" onclick="this.parentElement.remove()" aria-label="Remove option">×</button>';
+      opts.appendChild(row);
+    }
+    function renumberQuiz() {
+      var wrap = document.getElementById('qz-questions');
+      Array.prototype.forEach.call(wrap.children, function(child, i) {
+        var strong = child.querySelector('strong');
+        if (strong) strong.textContent = 'Question ' + (i + 1);
+      });
+    }
+    async function saveQuiz() {
+      var err = document.getElementById('qz-error');
+      err.textContent = '';
+      var questions = [];
+      Array.prototype.forEach.call(document.getElementById('qz-questions').children, function(child) {
+        var text = (child.querySelector('.qz-text') || {}).value || '';
+        if (!text.trim()) return;
+        var options = []; var correct = [];
+        Array.prototype.forEach.call(child.querySelectorAll('.qz-options > div'), function(row) {
+          var optEl = row.querySelector('.qz-option');
+          var chkEl = row.querySelector('.qz-correct');
+          var val = optEl ? optEl.value.trim() : '';
+          if (!val) return;
+          options.push(val);
+          if (chkEl && chkEl.checked) correct.push(val);
+        });
+        questions.push({
+          question: text.trim(),
+          question_type: (child.querySelector('.qz-type') || {}).value || 'multiple_choice',
+          options: options,
+          correct_answers: correct,
+          explanation: (child.querySelector('.qz-explain') || {}).value || '',
+          points: Number((child.querySelector('.qz-points') || {}).value) || 1,
+        });
+      });
+      for (var i = 0; i < questions.length; i++) {
+        if (!questions[i].correct_answers.length) {
+          err.textContent = 'Question ' + (i + 1) + ' needs at least one correct answer marked.';
+          return;
+        }
+      }
+      if (!questions.length) { err.textContent = 'Add at least one question.'; return; }
+      try {
+        var d = await api('/api/edu/admin/lessons/' + encodeURIComponent(CMS.quizLessonId) + '/quiz', {
+          method: 'PUT',
+          body: JSON.stringify({
+            title: document.getElementById('qz_title').value.trim() || 'Lesson quiz',
+            passing_threshold: Number(document.getElementById('qz_pass').value) || 70,
+            max_attempts: Number(document.getElementById('qz_attempts').value) || 0,
+            time_limit_minutes: Number(document.getElementById('qz_time').value) || 0,
+            shuffle_questions: document.getElementById('qz_shuffle').checked,
+            show_answers_after: document.getElementById('qz_answers').checked,
+            questions: questions,
+          }),
+        });
+        toast('Quiz saved — ' + (d.questionsSaved || questions.length) + ' questions', 'success');
+        closeModal('quiz-modal');
+        if (CMS.curriculumCourseId) { try { var fresh = await api('/api/edu/admin/courses/' + CMS.curriculumCourseId); CMS.curriculum = fresh; renderCurriculum(); } catch (e) {} }
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+
+    // ── WIKI EDITOR ──────────────────────────────────────────────────────────
+    async function openWikiEditor(articleId) {
+      CMS.editingWikiId = articleId || null;
+      document.getElementById('wk-error').textContent = '';
+      ['wk_title','wk_slug','wk_body','wk_tags'].forEach(function(x){ document.getElementById(x).value = ''; });
+      document.getElementById('wk_status').value = 'published';
+      if (articleId) {
+        try {
+          var d = await api('/api/edu/admin/wiki');
+          var row = (d.data || []).find(function(x){ return String(x.id) === String(articleId); }) || {};
+          document.getElementById('wk_title').value = row.title || '';
+          document.getElementById('wk_slug').value = row.slug || '';
+          document.getElementById('wk_body').value = row.body || '';
+          document.getElementById('wk_status').value = row.status || 'published';
+          var tags = row.tags_json; try { tags = typeof tags === 'string' ? JSON.parse(tags || '[]') : (tags || []); } catch (e) { tags = []; }
+          document.getElementById('wk_tags').value = (Array.isArray(tags) ? tags : []).join(', ');
+        } catch (e) { toast('Could not load the article: ' + e.message, 'error'); }
+      }
+      openModal('wiki-modal');
+    }
+    async function saveWiki() {
+      var err = document.getElementById('wk-error');
+      err.textContent = '';
+      var title = document.getElementById('wk_title').value.trim();
+      if (!title) { err.textContent = 'Title is required.'; return; }
+      var payload = {
+        title: title,
+        slug: document.getElementById('wk_slug').value.trim() || slugify(title),
+        body: document.getElementById('wk_body').value,
+        tags_json: JSON.stringify(document.getElementById('wk_tags').value.split(',').map(function(x){return x.trim();}).filter(Boolean)),
+        status: document.getElementById('wk_status').value,
+        last_edited_at: new Date().toISOString(),
+      };
+      try {
+        if (CMS.editingWikiId) {
+          await api('/api/edu/admin/wiki/' + CMS.editingWikiId, { method: 'PATCH', body: JSON.stringify(payload) });
+          toast('Article saved', 'success');
+        } else {
+          await api('/api/edu/admin/wiki', { method: 'POST', body: JSON.stringify({ data: Object.assign({ view_count: 0 }, payload) }) });
+          toast('Article created', 'success');
+        }
+        closeModal('wiki-modal');
+        setTimeout(function(){ location.reload(); }, 700);
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+
+    // ── CHALLENGE EDITOR ─────────────────────────────────────────────────────
+    async function openChallengeEditor(challengeId) {
+      CMS.editingChallengeId = challengeId || null;
+      document.getElementById('ch-error').textContent = '';
+      ['ch_title','ch_slug','ch_format','ch_cover','ch_description'].forEach(function(x){ document.getElementById(x).value = ''; });
+      document.getElementById('ch_type').value = 'research';
+      document.getElementById('ch_status').value = 'draft';
+      document.getElementById('ch_prize').value = '0';
+      document.getElementById('ch_deadline').value = '';
+      if (challengeId) {
+        try {
+          var d = await api('/api/edu/admin/challenges');
+          var row = (d.data || []).find(function(x){ return String(x.id) === String(challengeId); }) || {};
+          document.getElementById('ch_title').value = row.title || '';
+          document.getElementById('ch_slug').value = row.slug || '';
+          document.getElementById('ch_type').value = (row.challenge_type || 'research').toLowerCase();
+          document.getElementById('ch_status').value = (row.status || 'draft').toLowerCase();
+          document.getElementById('ch_format').value = row.format || '';
+          document.getElementById('ch_prize').value = row.prize_pool || 0;
+          document.getElementById('ch_deadline').value = row.submission_deadline ? String(row.submission_deadline).slice(0, 10) : '';
+          document.getElementById('ch_cover').value = row.cover_image_url || '';
+          document.getElementById('ch_description').value = row.description || '';
+        } catch (e) { toast('Could not load the challenge: ' + e.message, 'error'); }
+      }
+      openModal('challenge-modal');
+    }
+    async function saveChallenge() {
+      var err = document.getElementById('ch-error');
+      err.textContent = '';
+      var title = document.getElementById('ch_title').value.trim();
+      if (!title) { err.textContent = 'Title is required.'; return; }
+      var payload = {
+        title: title,
+        slug: document.getElementById('ch_slug').value.trim() || slugify(title),
+        challenge_type: document.getElementById('ch_type').value,
+        status: document.getElementById('ch_status').value,
+        format: document.getElementById('ch_format').value.trim(),
+        prize_pool: Number(document.getElementById('ch_prize').value) || 0,
+        currency: 'USD',
+        cover_image_url: document.getElementById('ch_cover').value.trim(),
+        description: document.getElementById('ch_description').value,
+      };
+      var dl = document.getElementById('ch_deadline').value;
+      if (dl) payload.submission_deadline = new Date(dl + 'T23:59:59Z').toISOString();
+      try {
+        if (CMS.editingChallengeId) {
+          await api('/api/edu/admin/challenges', { method: 'PUT', body: JSON.stringify({ data: Object.assign({ id: CMS.editingChallengeId }, payload) }) });
+          toast('Challenge saved', 'success');
+        } else {
+          await api('/api/edu/admin/challenges', { method: 'POST', body: JSON.stringify({ data: payload }) });
+          toast('Challenge created', 'success');
+        }
+        closeModal('challenge-modal');
+        setTimeout(function(){ location.reload(); }, 700);
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+
+    // ── MENTOR EDITOR ────────────────────────────────────────────────────────
+    async function openMentorEditor(mentorId) {
+      CMS.editingMentorId = mentorId || null;
+      document.getElementById('mt-error').textContent = '';
+      ['mt_title','mt_affiliation','mt_avatar','mt_bio'].forEach(function(x){ document.getElementById(x).value = ''; });
+      document.getElementById('mt_status').value = 'pending';
+      document.getElementById('mt_rate').value = '0';
+      if (mentorId) {
+        try {
+          var d = await api('/api/edu/admin/mentors');
+          var row = (d.mentors || []).find(function(x){ return String(x.id) === String(mentorId); }) || {};
+          document.getElementById('mt_title').value = row.title || '';
+          document.getElementById('mt_affiliation').value = row.affiliation || '';
+          document.getElementById('mt_status').value = row.status || 'pending';
+          document.getElementById('mt_rate').value = row.hourly_rate || 0;
+          document.getElementById('mt_avatar').value = row.avatar_url || '';
+          document.getElementById('mt_bio').value = row.bio || '';
+        } catch (e) { toast('Could not load the mentor: ' + e.message, 'error'); }
+      }
+      openModal('mentor-modal');
+    }
+    async function saveMentor() {
+      var err = document.getElementById('mt-error');
+      err.textContent = '';
+      var title = document.getElementById('mt_title').value.trim();
+      if (!title) { err.textContent = 'Title is required.'; return; }
+      var payload = {
+        title: title,
+        affiliation: document.getElementById('mt_affiliation').value.trim(),
+        status: document.getElementById('mt_status').value,
+        hourly_rate: Number(document.getElementById('mt_rate').value) || 0,
+        currency: 'USD',
+        avatar_url: document.getElementById('mt_avatar').value.trim(),
+        bio: document.getElementById('mt_bio').value,
+      };
+      try {
+        if (CMS.editingMentorId) {
+          await api('/api/edu/admin/mentors/' + CMS.editingMentorId, { method: 'PATCH', body: payload });
+          toast('Mentor saved', 'success');
+        } else {
+          await api('/api/edu/admin/mentors', { method: 'POST', body: JSON.stringify({ data: payload }) });
+          toast('Mentor created', 'success');
+        }
+        closeModal('mentor-modal');
+        setTimeout(function(){ location.reload(); }, 700);
+      } catch (e) { err.textContent = e.message || 'Save failed'; }
+    }
+  </script>  </main> </div> <script>
+      (function() {
+        // Sidebar toggle (mobile)
+        var toggle = document.getElementById('edu-admin-sidebar-toggle');
+        var sidebar = document.getElementById('edu-admin-sidebar');
+        var overlay = document.getElementById('edu-admin-sidebar-overlay');
+        function openSidebar() { if (sidebar) sidebar.classList.add('open'); if (overlay) overlay.hidden = false; }
+        function closeSidebar() { if (sidebar) sidebar.classList.remove('open'); if (overlay) overlay.hidden = true; }
+        if (toggle) toggle.addEventListener('click', function() {
+          if (sidebar && sidebar.classList.contains('open')) closeSidebar(); else openSidebar();
+        });
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+        // Theme toggle
+        var themeToggle = document.querySelector('[data-theme-toggle]');
+        if (themeToggle) themeToggle.addEventListener('click', function() {
+          var current = document.documentElement.getAttribute('data-theme');
+          var next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('rf-theme', next); } catch (e) {}
+          try { fetch('/api/preferences/theme', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ theme: next }) }).catch(function(){}); } catch (e) {}
+        });
+        // Sign-out
+        var signout = document.querySelector('[data-signout]');
+        if (signout) signout.addEventListener('click', function(e) {
+          e.preventDefault();
+          fetch('/api/auth/signout', { method: 'POST' }).then(function() { window.location.href = '/signin'; }).catch(function() { window.location.href = '/signin'; });
+        });
+      })();
+    </script> </body> </html> <!-- SubhanaLLAH, WalhamduliLLAH, Walaailaaha-illa-ALLAH. -->

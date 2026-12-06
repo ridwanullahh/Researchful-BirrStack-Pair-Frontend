@@ -1,0 +1,554 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><!-- BismiLLAH: BirrStack fleet runtime — config + seam (no area guard; page owns its routing). --><script src="/app-config.js"></script><script src="/fleet-seam.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title> — ResearchEdu</title><meta name="theme-color" content="#05B34D"><meta name="description" content="ResearchEdu — Learn research, from methodology to publication, on the Researchful platform."><link rel="icon" type="image/svg+xml" href="/favicon.svg"><script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('rf-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.Bjtrhmty.css">
+<link rel="stylesheet" href="/_astro/index.fhnuR-8p.css"><script type="module" src="/_astro/hoisted.Cwr39osV.js"></script></head> <body class="edu-body"> <a href="#edu-main" class="edu-skip-link">Skip to content</a> <!-- Header --> <header class="edu-header safe-top"> <div class="edu-header-inner"> <div class="edu-brand"> <button type="button" class="icon-btn edu-header-toggle" id="edu-sidebar-toggle" aria-label="Open menu" aria-expanded="false"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"> <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path> </svg> </button> <a href="/edu" class="edu-brand-mark" aria-label="ResearchEdu home"> <svg width="24" height="24" viewBox="0 0 256 256" fill="none"> <path d="M128 24 L216 64 V128 C216 176 184 212 128 232 C72 212 40 176 40 128 V64 Z" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round"></path> <path d="M80 76 L128 56 L176 76 L128 96 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path> <path d="M176 76 L176 108" stroke="#F2B91C" stroke-width="6" stroke-linecap="round"></path> <circle cx="176" cy="112" r="8" fill="#F2B91C"></circle> <rect x="84" y="104" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="128" width="50" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="152" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="104" width="10" height="58" rx="5" fill="currentColor"></rect> </svg> </a> <div class="edu-brand-text"> <span class="edu-brand-title">ResearchEdu</span> </div> </div> <div class="edu-header-actions"> <button type="button" class="icon-btn edu-search-btn" id="edu-search-open" aria-label="Search educational content"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"> <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" fill="none"></circle> <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path> </svg> </button> <button type="button" class="icon-btn edu-notif-btn" id="edu-notif-open" aria-label="Notifications" style="position:relative;"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"> <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg>  </button> <button type="button" class="icon-btn edu-theme-toggle" aria-label="Toggle dark mode" data-theme-toggle> <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none"> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"></circle> <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path> </svg> <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none"> <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"></path> </svg> </button> <button type="button" class="edu-avatar-btn" id="edu-profile-open" aria-label="Your profile"> <span class="edu-avatar-initials">G</span> </button> </div> </div> </header> <!-- Search Modal --> <div class="edu-search-modal-overlay" id="edu-search-modal" hidden> <div class="edu-search-modal" role="dialog" aria-modal="true" aria-label="Search educational content"> <div class="edu-search-modal-handle"></div> <div class="edu-search-input-wrap"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="edu-search-input-icon"> <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" fill="none"></circle> <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path> </svg> <input type="text" id="edu-search-input" class="edu-search-input" placeholder="Search courses, articles, talks, mentors..." autocomplete="off"> <button type="button" class="edu-search-close" id="edu-search-close" aria-label="Close search"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="edu-search-filters" id="edu-search-filters"> <button type="button" class="edu-search-filter-chip active" data-filter="all">All</button> <button type="button" class="edu-search-filter-chip" data-filter="courses">Courses</button> <button type="button" class="edu-search-filter-chip" data-filter="wiki">Wiki</button> <button type="button" class="edu-search-filter-chip" data-filter="talks">Talks</button> <button type="button" class="edu-search-filter-chip" data-filter="mentors">Mentors</button> <button type="button" class="edu-search-filter-chip" data-filter="challenges">Challenges</button> </div> <div class="edu-search-suggestions" id="edu-search-suggestions"> <div class="edu-search-suggestion-section"> <div class="edu-search-suggestion-label">Popular searches</div> <div class="edu-search-suggestion-chips"> <a href="/edu/academy?q=research+methods" class="edu-search-suggestion-chip">Research methods</a> <a href="/edu/wiki/search?q=p-value" class="edu-search-suggestion-chip">P-value</a> <a href="/edu/academy?q=writing" class="edu-search-suggestion-chip">Academic writing</a> <a href="/edu/wiki/search?q=ethics" class="edu-search-suggestion-chip">Research ethics</a> <a href="/edu/wiki/search?q=citation" class="edu-search-suggestion-chip">Citation styles</a> <a href="/edu/academy?q=statistics" class="edu-search-suggestion-chip">Statistics</a> </div> </div> <div class="edu-search-suggestion-section"> <div class="edu-search-suggestion-label">Browse by platform</div> <a href="/edu/academy" class="edu-search-platform-link"> <span class="edu-search-platform-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></span> <span>Research Academy</span> <svg class="edu-search-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> </a> <a href="/edu/wiki" class="edu-search-platform-link"> <span class="edu-search-platform-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h12a4 4 0 014 4v12a0 0 0 010 0H8a4 4 0 01-4-4V4zM4 16h12M8 4v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></span> <span>Research Wiki</span> <svg class="edu-search-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> </a> <a href="/edu/talk" class="edu-search-platform-link"> <span class="edu-search-platform-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"></rect><path d="M16 10l6-3v10l-6-3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"></path></svg></span> <span>Research Talk</span> <svg class="edu-search-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> </a> <a href="/edu/mentorship" class="edu-search-platform-link"> <span class="edu-search-platform-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></span> <span>Research Mentorship</span> <svg class="edu-search-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> </a> <a href="/edu/challenges" class="edu-search-platform-link"> <span class="edu-search-platform-icon gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9V2h12v7M6 9a4 4 0 00-4 4v9h20v-9a4 4 0 00-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg></span> <span>Research Challenges</span> <svg class="edu-search-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> </a> </div> </div> </div> </div> <!-- Notification right sidebar --> <div class="edu-notif-sidebar-overlay" id="edu-notif-overlay" hidden></div> <aside class="edu-notif-sidebar" id="edu-notif-sidebar" aria-hidden="true"> <div class="edu-notif-header safe-top"> <h2>Notifications</h2> <button type="button" class="edu-notif-close" id="edu-notif-close" aria-label="Close notifications"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="edu-notif-actions"> <button type="button" class="edu-notif-mark-all" id="edu-notif-mark-all">Mark all as read</button> <a href="/edu/notifications" class="edu-notif-view-all">View all</a> </div> <div class="edu-notif-list" id="edu-notif-list"> <div class="edu-notif-loading">Loading notifications...</div> </div> </aside> <!-- Profile dropdown modal --> <div class="edu-profile-overlay" id="edu-profile-overlay" hidden></div> <div class="edu-profile-modal" id="edu-profile-modal" aria-hidden="true"> <div class="edu-profile-header"> <div class="edu-profile-avatar">G</div> <div class="edu-profile-info"> <div class="edu-profile-name">Guest</div> <div class="edu-profile-email"></div> </div> <button type="button" class="edu-profile-close" id="edu-profile-close" aria-label="Close profile"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="edu-profile-roles"> <span class="edu-pill edu-pill-primary">student</span> </div> <nav class="edu-profile-menu"> <a href="/edu/profile" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> <span>My Profile</span> </a> <a href="/edu/academy/my" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> <span>My Learning</span> </a> <a href="/edu/billing" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"></rect><path d="M2 10h20" stroke="currentColor" stroke-width="1.6"></path></svg> <span>Billing</span> </a> <a href="/edu/mentorship/sessions" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"></rect><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg> <span>My Sessions</span> </a> <a href="/edu/admin" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l9 4.5v6c0 5-3.5 8.5-9 10-5.5-1.5-9-5-9-10v-6L12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"></path></svg> <span>Admin Console</span> </a> <a href="/app" class="edu-profile-menu-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> <span>Back to Researchful</span> </a> </nav> <div class="edu-profile-footer"> <button type="button" class="edu-profile-signout" data-signout> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg> <span>Sign out</span> </button> </div> </div> <!-- Sidebar overlay --> <div class="edu-sidebar-overlay" id="edu-sidebar-overlay" hidden></div> <!-- Sidebar --> <aside class="edu-sidebar" id="edu-sidebar" aria-hidden="true"> <div class="edu-sidebar-header safe-top"> <span class="edu-brand-mark"> <svg width="28" height="28" viewBox="0 0 256 256" fill="none"> <path d="M128 24 L216 64 V128 C216 176 184 212 128 232 C72 212 40 176 40 128 V64 Z" fill="none" stroke="currentColor" stroke-width="12" stroke-linejoin="round"></path> <path d="M80 76 L128 56 L176 76 L128 96 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path> <path d="M176 76 L176 108" stroke="#F2B91C" stroke-width="6" stroke-linecap="round"></path> <circle cx="176" cy="112" r="8" fill="#F2B91C"></circle> <rect x="84" y="104" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="128" width="50" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="152" width="64" height="10" rx="5" fill="currentColor"></rect> <rect x="84" y="104" width="10" height="58" rx="5" fill="currentColor"></rect> </svg> </span> <div class="edu-sidebar-title">ResearchEdu</div> <div class="edu-sidebar-subtitle">Learn. Practice. Master research.</div> </div> <nav class="edu-sidebar-nav" aria-label="Edu navigation"> <a href="/edu" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Home</span> </a><a href="/edu/academy" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5M22 10v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Research Academy</span> </a><a href="/edu/wiki" class="edu-nav-item active" aria-current="page"> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h12a4 4 0 014 4v12a0 0 0 010 0H8a4 4 0 01-4-4V4zM4 16h12M8 4v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Research Wiki</span> </a><a href="/edu/talk" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 10l6-3v10l-6-3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg> </span> <span>Research Talk</span> </a><a href="/edu/mentorship" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Research Mentorship</span> </a><a href="/edu/challenges" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M6 9V2h12v7M6 9a4 4 0 00-4 4v9h20v-9a4 4 0 00-4-4M6 9h12M9 14h6M9 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Research Challenges</span> </a> <div class="edu-sidebar-section-label">Account</div> <a href="/edu/academy/my" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>My Learning</span> </a><a href="/edu/search" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> </span> <span>Search</span> </a><a href="/edu/profile" class="edu-nav-item "> <span class="nav-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg> </span> <span>Profile</span> </a> <a href="/edu/admin" class="edu-nav-item"> <span class="nav-icon" aria-hidden="true"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"> <path d="M12 2l9 4.5v6c0 5-3.5 8.5-9 10-5.5-1.5-9-5-9-10v-6L12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Admin Console</span> </a> </nav> <div class="edu-sidebar-footer"> <a href="/app" class="edu-nav-item"> <span class="nav-icon" aria-hidden="true"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Back to Researchful</span> </a> <a href="/api/auth/signout" class="edu-nav-item" data-signout> <span class="nav-icon" aria-hidden="true"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"> <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Sign out</span> </a> </div> </aside> <!-- Main content --> <main id="edu-main" class="edu-content ">  <nav style="font-size:var(--fs-xs);color:var(--color-text-tertiary);margin-bottom:var(--space-3);"> <a href="/edu/wiki" style="color:var(--color-text-tertiary);">Wiki</a> <span> / </span> <span style="color:var(--color-text-secondary);"></span> </nav> <article style="margin-bottom:var(--space-5);"> <header style="margin-bottom:var(--space-4);"> <h1 style="font-size:var(--fs-2xl);font-weight:var(--fw-extrabold);color:var(--color-text);letter-spacing:-0.03em;line-height:var(--lh-tight);margin-bottom:var(--space-2);"></h1> <p style="font-size:var(--fs-md);color:var(--color-text-secondary);line-height:var(--lh-normal);"></p> <div style="display:flex;align-items:center;gap:var(--space-3);font-size:var(--fs-xs);color:var(--color-text-tertiary);margin-top:var(--space-3);"> <span style="display:inline-flex;align-items:center;gap:4px;"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"></circle><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"></path></svg>  min read
+</span> <span style="display:inline-flex;align-items:center;gap:4px;"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="1.6" fill="none"></path><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" fill="none"></circle></svg>  views
+</span> <span>·</span> <span>Updated 11/29/2026</span> </div> </header> <div class="edu-article"></div> <!-- Video content --> <div style="margin-top:var(--space-5);"> <div class="edu-label">Video</div> <div style="aspect-ratio:16/9;border-radius:var(--radius-md);overflow:hidden;background:var(--color-dark);">    </div> </div> <!-- Infographic --> <div style="margin-top:var(--space-5);"> <div class="edu-label">Diagram / Infographic</div> <img src="" alt=" infographic" style="width:100%;border-radius:var(--radius-md);border:1px solid var(--color-border);" loading="lazy"> </div> <!-- Code examples -->  <!-- References -->   </article>   </main> <!-- FAB -->  <!-- Bottom tab bar --> <nav class="edu-tabbar safe-bottom" aria-label="Edu primary"> <div class="edu-tabbar-inner"> <a href="/edu" class="edu-tab "> <span class="tab-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"> <path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Home</span> </a> <a href="/edu/academy" class="edu-tab "> <span class="tab-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"> <path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5M22 10v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Academy</span> </a> <a href="/edu/wiki" class="edu-tab active"> <span class="tab-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"> <path d="M4 4h12a4 4 0 014 4v12a0 0 0 010 0H8a4 4 0 01-4-4V4zM4 16h12M8 4v12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Wiki</span> </a> <a href="/edu/talk" class="edu-tab "> <span class="tab-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"> <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"></rect> <path d="M16 10l6-3v10l-6-3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Talk</span> </a> <a href="/edu/mentorship" class="edu-tab "> <span class="tab-icon" aria-hidden="true"> <svg viewBox="0 0 24 24" fill="none"> <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"></path> </svg> </span> <span>Mentor</span> </a> </div> </nav> <div class="rf-dialog-root" id="rf-dialog-root" hidden data-astro-cid-wkwg2357> <div class="rf-dialog-backdrop" data-rf-dialog-close data-astro-cid-wkwg2357></div> <div class="rf-dialog" role="dialog" aria-modal="true" aria-labelledby="rf-dialog-title" aria-describedby="rf-dialog-body" tabindex="-1" data-astro-cid-wkwg2357> <div class="rf-dialog-icon-wrap" id="rf-dialog-icon-wrap" aria-hidden="true" data-astro-cid-wkwg2357> <!-- Icon injected per-call --> </div> <h2 class="rf-dialog-title" id="rf-dialog-title" data-astro-cid-wkwg2357></h2> <div class="rf-dialog-body" id="rf-dialog-body" data-astro-cid-wkwg2357></div> <div class="rf-dialog-input-wrap" id="rf-dialog-input-wrap" hidden data-astro-cid-wkwg2357> <label class="rf-dialog-input-label" id="rf-dialog-input-label" for="rf-dialog-input" data-astro-cid-wkwg2357></label> <input class="rf-dialog-input" id="rf-dialog-input" type="text" autocomplete="off" data-astro-cid-wkwg2357> <p class="rf-dialog-input-hint" id="rf-dialog-input-hint" hidden data-astro-cid-wkwg2357></p> </div> <div class="rf-dialog-actions" id="rf-dialog-actions" data-astro-cid-wkwg2357> <button type="button" class="rf-dialog-btn rf-dialog-btn-cancel" data-rf-dialog-cancel id="rf-dialog-cancel" data-astro-cid-wkwg2357> <span id="rf-dialog-cancel-label" data-astro-cid-wkwg2357>Cancel</span> </button> <button type="button" class="rf-dialog-btn rf-dialog-btn-confirm" data-rf-dialog-confirm id="rf-dialog-confirm" data-astro-cid-wkwg2357> <span id="rf-dialog-confirm-label" data-astro-cid-wkwg2357>Confirm</span> </button> </div> </div> </div> <script>
+  (function () {
+    if (window.rf && window.rf._dialogReady) return;
+    window.rf = window.rf || {};
+
+    var root = document.getElementById('rf-dialog-root');
+    if (!root) return;
+    var backdrop = root.querySelector('.rf-dialog-backdrop');
+    var dialog = root.querySelector('.rf-dialog');
+    var titleEl = root.querySelector('#rf-dialog-title');
+    var bodyEl = root.querySelector('#rf-dialog-body');
+    var iconWrap = root.querySelector('#rf-dialog-icon-wrap');
+    var inputWrap = root.querySelector('#rf-dialog-input-wrap');
+    var inputEl = root.querySelector('#rf-dialog-input');
+    var inputLabel = root.querySelector('#rf-dialog-input-label');
+    var inputHint = root.querySelector('#rf-dialog-input-hint');
+    var cancelBtn = root.querySelector('#rf-dialog-cancel');
+    var confirmBtn = root.querySelector('#rf-dialog-confirm');
+    var cancelLabel = root.querySelector('#rf-dialog-cancel-label');
+    var confirmLabel = root.querySelector('#rf-dialog-confirm-label');
+    var actionsWrap = root.querySelector('#rf-dialog-actions');
+
+    var currentResolve = null;
+    var currentMode = null; // 'confirm' | 'prompt' | 'alert'
+    var lastFocused = null;
+
+    var ICONS = {
+      warning: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      danger: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      info: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8h.01M11 12h1v4h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      success: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      edit: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      question: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function open(opts) {
+      opts = opts || {};
+      currentMode = opts.mode || 'confirm';
+      lastFocused = document.activeElement;
+
+      // Title + body
+      titleEl.textContent = opts.title || (currentMode === 'alert' ? 'Notice' : currentMode === 'prompt' ? 'Input required' : 'Please confirm');
+      bodyEl.innerHTML = opts.messageHtml ? opts.messageHtml : '<p>' + escapeHtml(opts.message || opts.body || '') + '</p>';
+
+      // Icon
+      var iconName = opts.icon || (currentMode === 'alert' ? 'info' : currentMode === 'prompt' ? 'edit' : opts.danger ? 'danger' : 'question');
+      iconWrap.innerHTML = ICONS[iconName] || ICONS.question;
+      iconWrap.setAttribute('data-icon', iconName);
+
+      // Variant
+      dialog.setAttribute('data-variant', opts.danger ? 'danger' : iconName);
+
+      // Input (prompt only)
+      if (currentMode === 'prompt') {
+        inputWrap.hidden = false;
+        inputLabel.textContent = opts.label || 'Value';
+        inputEl.value = opts.defaultValue || '';
+        inputEl.placeholder = opts.placeholder || '';
+        inputEl.type = opts.inputType || 'text';
+        if (opts.hint) { inputHint.hidden = false; inputHint.textContent = opts.hint; }
+        else { inputHint.hidden = true; inputHint.textContent = ''; }
+      } else {
+        inputWrap.hidden = true;
+      }
+
+      // Buttons
+      if (currentMode === 'alert') {
+        cancelBtn.hidden = true;
+        confirmLabel.textContent = opts.confirmLabel || 'OK';
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      } else {
+        cancelBtn.hidden = false;
+        cancelLabel.textContent = opts.cancelLabel || 'Cancel';
+        confirmLabel.textContent = opts.confirmLabel || (currentMode === 'prompt' ? 'Save' : 'Confirm');
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      }
+
+      // Show
+      root.hidden = false;
+      requestAnimationFrame(function () {
+        dialog.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+      document.body.style.overflow = 'hidden';
+
+      // Focus
+      setTimeout(function () {
+        if (currentMode === 'prompt') {
+          inputEl.focus();
+          if (inputEl.value && opts.selectOnFocus !== false) inputEl.select();
+        } else {
+          confirmBtn.focus();
+        }
+      }, 50);
+
+      return new Promise(function (resolve) { currentResolve = resolve; });
+    }
+
+    function close(result) {
+      if (!currentResolve) return;
+      dialog.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      document.body.style.overflow = '';
+      var r = currentResolve;
+      currentResolve = null;
+      currentMode = null;
+      setTimeout(function () {
+        root.hidden = true;
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+          try { lastFocused.focus(); } catch (e) {}
+        }
+        r(result);
+      }, 180);
+    }
+
+    function cancel() {
+      if (currentMode === 'alert') { close(true); return; }
+      if (currentMode === 'prompt') { close(null); return; }
+      close(false);
+    }
+    function confirm() {
+      if (currentMode === 'prompt') {
+        var val = inputEl.value;
+        // Optional validator
+        if (currentValidator && !currentValidator(val)) return;
+        close(val);
+        return;
+      }
+      if (currentMode === 'alert') { close(true); return; }
+      close(true);
+    }
+
+    var currentValidator = null;
+
+    // Public API
+    window.rf.alert = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'alert';
+      return open(opts);
+    };
+    window.rf.confirm = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'confirm';
+      return open(opts);
+    };
+    window.rf.prompt = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'prompt';
+      if (opts.validate) currentValidator = opts.validate;
+      else currentValidator = null;
+      return open(opts);
+    };
+
+    // Event bindings
+    cancelBtn.addEventListener('click', cancel);
+    confirmBtn.addEventListener('click', confirm);
+    backdrop.addEventListener('click', cancel);
+    document.addEventListener('keydown', function (e) {
+      if (root.hidden || !currentResolve) return;
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Enter' && currentMode === 'prompt' && document.activeElement === inputEl) {
+        e.preventDefault(); confirm();
+      }
+    });
+
+    window.rf._dialogReady = true;
+  })();
+</script>  <!-- Toast notification container --> <div class="edu-toast-container" id="edu-toast-container" aria-live="polite" aria-atomic="true"></div> <!-- Celebration modal for course completion etc. --> <div class="edu-celebration-overlay" id="edu-celebration-overlay" hidden> <div class="edu-celebration-modal"> <div class="edu-celebration-icon" id="edu-celebration-icon"></div> <h2 class="edu-celebration-title" id="edu-celebration-title"></h2> <p class="edu-celebration-text" id="edu-celebration-text"></p> <div class="edu-celebration-actions" id="edu-celebration-actions"></div> </div> </div> <script>
+      // ===== Global toast + celebration system =====
+      window.eduToast = function(message, type) {
+        type = type || 'info'; // success, error, warning, info
+        var container = document.getElementById('edu-toast-container');
+        if (!container) return;
+        var toast = document.createElement('div');
+        toast.className = 'edu-toast edu-toast-' + type;
+        var icons = {
+          success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+          error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+          warning: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 22h20L12 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/><path d="M12 9v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+          info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 8v.5M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+        };
+        toast.innerHTML = '<span class="edu-toast-icon">' + (icons[type] || icons.info) + '</span><span class="edu-toast-message">' + message.replace(/</g, '&lt;') + '</span><button class="edu-toast-close" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+        container.appendChild(toast);
+        // Animate in
+        setTimeout(function() { toast.classList.add('show'); }, 10);
+        // Auto dismiss after 5s
+        var timer = setTimeout(function() { dismissToast(toast); }, 5000);
+        // Close button
+        toast.querySelector('.edu-toast-close').addEventListener('click', function() {
+          clearTimeout(timer);
+          dismissToast(toast);
+        });
+        function dismissToast(t) {
+          t.classList.remove('show');
+          setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 300);
+        }
+      };
+      window.eduCelebrate = function(opts) {
+        var overlay = document.getElementById('edu-celebration-overlay');
+        if (!overlay) { alert(opts.title + '\n' + opts.text); return; }
+        document.getElementById('edu-celebration-icon').innerHTML = opts.icon || '<svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="6" stroke="#F2B91C" stroke-width="1.6" fill="none"/><path d="M9 14l-2 7 5-3 5 3-2-7" stroke="#F2B91C" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg>';
+        document.getElementById('edu-celebration-title').textContent = opts.title || '';
+        document.getElementById('edu-celebration-text').textContent = opts.text || '';
+        var actionsDiv = document.getElementById('edu-celebration-actions');
+        actionsDiv.innerHTML = '';
+        if (opts.actions && opts.actions.length > 0) {
+          opts.actions.forEach(function(a) {
+            var btn = document.createElement(a.href ? 'a' : 'button');
+            btn.className = 'edu-btn ' + (a.primary ? 'edu-btn-primary' : 'edu-btn-secondary');
+            btn.textContent = a.label;
+            if (a.href) { btn.href = a.href; }
+            if (a.onClick) { btn.addEventListener('click', function() { a.onClick(); closeCelebrate(); }); }
+            actionsDiv.appendChild(btn);
+          });
+        } else {
+          var closeBtn = document.createElement('button');
+          closeBtn.className = 'edu-btn edu-btn-primary';
+          closeBtn.textContent = 'Great!';
+          closeBtn.addEventListener('click', closeCelebrate);
+          actionsDiv.appendChild(closeBtn);
+        }
+        overlay.hidden = false;
+        document.body.style.overflow = 'hidden';
+      };
+      function closeCelebrate() {
+        var overlay = document.getElementById('edu-celebration-overlay');
+        if (overlay) overlay.hidden = true;
+        document.body.style.overflow = '';
+      }
+      // Close celebration on overlay click
+      document.addEventListener('DOMContentLoaded', function() {
+        var overlay = document.getElementById('edu-celebration-overlay');
+        if (overlay) overlay.addEventListener('click', function(e) {
+          if (e.target === overlay) closeCelebrate();
+        });
+      });
+    </script> <script>
+      (function() {
+        // Sidebar toggle
+        var toggle = document.getElementById('edu-sidebar-toggle');
+        var sidebar = document.getElementById('edu-sidebar');
+        var overlay = document.getElementById('edu-sidebar-overlay');
+        function openSidebar() {
+          if (sidebar) { sidebar.classList.add('open'); sidebar.setAttribute('aria-hidden', 'false'); }
+          if (overlay) overlay.hidden = false;
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        }
+        function closeSidebar() {
+          if (sidebar) { sidebar.classList.remove('open'); sidebar.setAttribute('aria-hidden', 'true'); }
+          if (overlay) overlay.hidden = true;
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        }
+        if (toggle) toggle.addEventListener('click', function() {
+          if (sidebar && sidebar.classList.contains('open')) closeSidebar(); else openSidebar();
+        });
+        if (overlay) overlay.addEventListener('click', closeSidebar);
+
+        // Search modal
+        var searchOpen = document.getElementById('edu-search-open');
+        var searchModal = document.getElementById('edu-search-modal');
+        var searchClose = document.getElementById('edu-search-close');
+        var searchInput = document.getElementById('edu-search-input');
+        var searchFilters = document.getElementById('edu-search-filters');
+        var searchSuggestions = document.getElementById('edu-search-suggestions');
+        var activeFilter = 'all';
+        var debounceTimer = null;
+
+        function openSearch() {
+          if (!searchModal) return;
+          searchModal.hidden = false;
+          document.body.style.overflow = 'hidden';
+          setTimeout(function() { if (searchInput) searchInput.focus(); }, 100);
+        }
+        function closeSearch() {
+          if (!searchModal) return;
+          searchModal.hidden = true;
+          document.body.style.overflow = '';
+          if (searchInput) searchInput.value = '';
+        }
+        if (searchOpen) searchOpen.addEventListener('click', openSearch);
+        if (searchClose) searchClose.addEventListener('click', closeSearch);
+        if (searchModal) searchModal.addEventListener('click', function(e) {
+          if (e.target === searchModal) closeSearch();
+        });
+
+        // Filter chips
+        if (searchFilters) {
+          var chips = searchFilters.querySelectorAll('[data-filter]');
+          chips.forEach(function(chip) {
+            chip.addEventListener('click', function() {
+              chips.forEach(function(c) { c.classList.remove('active'); });
+              chip.classList.add('active');
+              activeFilter = chip.getAttribute('data-filter');
+              if (searchInput && searchInput.value.trim().length >= 2) performSearch();
+            });
+          });
+        }
+
+        // Live search via API
+        function performSearch() {
+          if (!searchInput) return;
+          var q = searchInput.value.trim();
+          if (q.length < 2) {
+            if (searchSuggestions) searchSuggestions.style.display = '';
+            var resultsDiv = document.getElementById('edu-search-results');
+            if (resultsDiv) resultsDiv.remove();
+            return;
+          }
+          if (searchSuggestions) searchSuggestions.style.display = 'none';
+          var resultsDiv = document.getElementById('edu-search-results');
+          if (!resultsDiv) {
+            resultsDiv = document.createElement('div');
+            resultsDiv.id = 'edu-search-results';
+            resultsDiv.className = 'edu-search-results';
+            if (searchModal) searchModal.appendChild(resultsDiv);
+          }
+          resultsDiv.innerHTML = '<div class="edu-search-loading">Searching...</div>';
+          var url = '/api/edu/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(activeFilter);
+          fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+            var html = '';
+            var total = 0;
+            if (data.courses && data.courses.length > 0) {
+              total += data.courses.length;
+              html += '<div class="edu-search-result-section"><div class="edu-search-result-label">Courses (' + data.courses.length + ')</div>';
+              data.courses.forEach(function(c) {
+                html += '<a href="/edu/academy/courses/' + c.slug + '" class="edu-search-result-item"><span class="edu-search-result-icon green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 10L12 5 2 10l10 5 10-5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg></span><div class="edu-search-result-body"><div class="edu-search-result-title">' + escapeHtml(c.title) + '</div><div class="edu-search-result-meta">' + escapeHtml(c.subtitle || '') + '</div></div></a>';
+              });
+              html += '</div>';
+            }
+            if (data.wiki && data.wiki.length > 0) {
+              total += data.wiki.length;
+              html += '<div class="edu-search-result-section"><div class="edu-search-result-label">Wiki (' + data.wiki.length + ')</div>';
+              data.wiki.forEach(function(a) {
+                html += '<a href="/edu/wiki/articles/' + a.slug + '" class="edu-search-result-item"><span class="edu-search-result-icon blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 4h12a4 4 0 014 4v12a0 0 0 010 0H8a4 4 0 01-4-4V4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg></span><div class="edu-search-result-body"><div class="edu-search-result-title">' + escapeHtml(a.title) + '</div><div class="edu-search-result-meta">' + escapeHtml(a.summary || '') + '</div></div></a>';
+              });
+              html += '</div>';
+            }
+            if (data.talks && data.talks.length > 0) {
+              total += data.talks.length;
+              html += '<div class="edu-search-result-section"><div class="edu-search-result-label">Talks (' + data.talks.length + ')</div>';
+              data.talks.forEach(function(t) {
+                html += '<a href="/edu/talk/' + t.slug + '" class="edu-search-result-item"><span class="edu-search-result-icon gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 10l6-3v10l-6-3" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg></span><div class="edu-search-result-body"><div class="edu-search-result-title">' + escapeHtml(t.title) + '</div><div class="edu-search-result-meta">' + escapeHtml(t.talk_type || '') + '</div></div></a>';
+              });
+              html += '</div>';
+            }
+            if (data.mentors && data.mentors.length > 0) {
+              total += data.mentors.length;
+              html += '<div class="edu-search-result-section"><div class="edu-search-result-label">Mentors (' + data.mentors.length + ')</div>';
+              data.mentors.forEach(function(m) {
+                html += '<a href="/edu/mentorship/mentors/' + m.user_id + '" class="edu-search-result-item"><span class="edu-search-result-icon green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="edu-search-result-body"><div class="edu-search-result-title">' + escapeHtml(m.title || 'Mentor') + '</div><div class="edu-search-result-meta">' + escapeHtml(m.affiliation || '') + '</div></div></a>';
+              });
+              html += '</div>';
+            }
+            if (data.challenges && data.challenges.length > 0) {
+              total += data.challenges.length;
+              html += '<div class="edu-search-result-section"><div class="edu-search-result-label">Challenges (' + data.challenges.length + ')</div>';
+              data.challenges.forEach(function(c) {
+                html += '<a href="/edu/challenges/' + c.slug + '" class="edu-search-result-item"><span class="edu-search-result-icon gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9V2h12v7M6 9a4 4 0 00-4 4v9h20v-9a4 4 0 00-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="edu-search-result-body"><div class="edu-search-result-title">' + escapeHtml(c.title) + '</div><div class="edu-search-result-meta">' + escapeHtml(c.challenge_type || '') + '</div></div></a>';
+              });
+              html += '</div>';
+            }
+            if (total === 0) {
+              html = '<div class="edu-search-empty"><div class="edu-search-empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="edu-search-empty-title">No results for "' + escapeHtml(q) + '"</div><div class="edu-search-empty-text">Try a different keyword or browse the platforms.</div></div>';
+            }
+            resultsDiv.innerHTML = html;
+          }).catch(function(err) {
+            resultsDiv.innerHTML = '<div class="edu-search-empty"><div class="edu-search-empty-text">Search error: ' + escapeHtml(err.message) + '</div></div>';
+          });
+        }
+        function escapeHtml(s) {
+          if (!s) return '';
+          return String(s).replace(/[&<>"']/g, function(c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; });
+        }
+        if (searchInput) searchInput.addEventListener('input', function() {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(performSearch, 250);
+        });
+        if (searchInput) searchInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            var q = searchInput.value.trim();
+            if (q.length >= 2) {
+              window.location.href = '/edu/search?q=' + encodeURIComponent(q) + (activeFilter !== 'all' ? '&type=' + activeFilter : '');
+            }
+          }
+        });
+
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            closeSidebar();
+            if (searchModal && !searchModal.hidden) closeSearch();
+          }
+          // Cmd/Ctrl+K opens search
+          if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            openSearch();
+          }
+        });
+        // Theme toggle
+        var themeToggle = document.querySelector('[data-theme-toggle]');
+        if (themeToggle) themeToggle.addEventListener('click', function() {
+          var current = document.documentElement.getAttribute('data-theme');
+          var next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('rf-theme', next); } catch (e) {}
+          try {
+            fetch('/api/preferences/theme', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ theme: next }) }).catch(function(){});
+          } catch (e) {}
+        });
+        // Sign-out interceptor (handles both sidebar and profile modal signout buttons)
+        var signoutButtons = document.querySelectorAll('[data-signout]');
+        signoutButtons.forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            fetch('/api/auth/signout', { method: 'POST' }).then(function() { window.location.href = '/signin'; }).catch(function() { window.location.href = '/signin'; });
+          });
+        });
+
+        // Notification right sidebar
+        var notifOpen = document.getElementById('edu-notif-open');
+        var notifSidebar = document.getElementById('edu-notif-sidebar');
+        var notifOverlay = document.getElementById('edu-notif-overlay');
+        var notifClose = document.getElementById('edu-notif-close');
+        var notifList = document.getElementById('edu-notif-list');
+        var notifMarkAll = document.getElementById('edu-notif-mark-all');
+        var notifLoaded = false;
+
+        function openNotif() {
+          if (!notifSidebar) return;
+          notifSidebar.classList.add('open');
+          notifSidebar.setAttribute('aria-hidden', 'false');
+          if (notifOverlay) notifOverlay.hidden = false;
+          document.body.style.overflow = 'hidden';
+          if (!notifLoaded) loadNotifs();
+        }
+        function closeNotif() {
+          if (!notifSidebar) return;
+          notifSidebar.classList.remove('open');
+          notifSidebar.setAttribute('aria-hidden', 'true');
+          if (notifOverlay) notifOverlay.hidden = true;
+          document.body.style.overflow = '';
+        }
+        async function loadNotifs() {
+          if (!notifList) return;
+          notifList.innerHTML = '<div class="edu-notif-loading">Loading...</div>';
+          try {
+            var res = await fetch('/api/edu/notifications?limit=20');
+            var data = await res.json();
+            notifLoaded = true;
+            if (!data.notifications || data.notifications.length === 0) {
+              notifList.innerHTML = '<div class="edu-notif-empty"><div class="edu-notif-empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><div class="edu-notif-empty-title">No notifications</div><div class="edu-notif-empty-text">You are all caught up.</div></div>';
+              return;
+            }
+            var html = '';
+            data.notifications.forEach(function(n) {
+              var timeAgo = formatTimeAgo(n.created_at);
+              html += '<a href="' + (n.link || '#') + '" class="edu-notif-item' + (n.read_at ? '' : ' unread') + '" data-id="' + n.id + '">';
+              html += '<div class="edu-notif-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 10L12 5 2 10l10 5 10-5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></svg></div>';
+              html += '<div class="edu-notif-body"><div class="edu-notif-title">' + escapeHtml(n.title) + '</div><div class="edu-notif-text">' + escapeHtml(n.body) + '</div><div class="edu-notif-time">' + timeAgo + '</div></div>';
+              html += '</a>';
+            });
+            notifList.innerHTML = html;
+            // Attach click handlers to mark as read
+            notifList.querySelectorAll('.edu-notif-item.unread').forEach(function(item) {
+              item.addEventListener('click', function() {
+                var id = item.getAttribute('data-id');
+                fetch('/api/edu/notifications/' + id + '/read', { method: 'POST' }).catch(function(){});
+                item.classList.remove('unread');
+              });
+            });
+          } catch (e) {
+            notifList.innerHTML = '<div class="edu-notif-loading">Failed to load notifications.</div>';
+          }
+        }
+        function formatTimeAgo(iso) {
+          var d = new Date(iso);
+          var diff = Date.now() - d.getTime();
+          var mins = Math.floor(diff / 60000);
+          if (mins < 1) return 'just now';
+          if (mins < 60) return mins + 'm ago';
+          var hours = Math.floor(mins / 60);
+          if (hours < 24) return hours + 'h ago';
+          var days = Math.floor(hours / 24);
+          if (days < 7) return days + 'd ago';
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+        if (notifOpen) notifOpen.addEventListener('click', openNotif);
+        if (notifClose) notifClose.addEventListener('click', closeNotif);
+        if (notifOverlay) notifOverlay.addEventListener('click', closeNotif);
+        if (notifMarkAll) notifMarkAll.addEventListener('click', async function() {
+          try {
+            await fetch('/api/edu/notifications/mark-all-read', { method: 'POST' });
+            notifList.querySelectorAll('.edu-notif-item.unread').forEach(function(item) {
+              item.classList.remove('unread');
+            });
+          } catch (e) {}
+        });
+
+        // Profile dropdown modal
+        var profileOpen = document.getElementById('edu-profile-open');
+        var profileModal = document.getElementById('edu-profile-modal');
+        var profileOverlay = document.getElementById('edu-profile-overlay');
+        var profileClose = document.getElementById('edu-profile-close');
+
+        function openProfile() {
+          if (!profileModal) return;
+          profileModal.classList.add('open');
+          profileModal.setAttribute('aria-hidden', 'false');
+          if (profileOverlay) profileOverlay.hidden = false;
+        }
+        function closeProfile() {
+          if (!profileModal) return;
+          profileModal.classList.remove('open');
+          profileModal.setAttribute('aria-hidden', 'true');
+          if (profileOverlay) profileOverlay.hidden = true;
+        }
+        if (profileOpen) profileOpen.addEventListener('click', openProfile);
+        if (profileClose) profileClose.addEventListener('click', closeProfile);
+        if (profileOverlay) profileOverlay.addEventListener('click', closeProfile);
+
+        // Close all panels on Escape
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            closeNotif();
+            closeProfile();
+          }
+        });
+      })();
+    </script> </body> </html> <!-- SubhanaLLAH, WalhamduliLLAH, Walaailaaha-illa-ALLAH. --> <!-- SubhanaLLAH, WalhamduliLLAH, Walaailaaha-illa-ALLAH. --> <script>window.__SHELL_PATTERN__ = "/edu/wiki/articles/:param";window.__SHELL_ROUTE__ = "/edu/wiki/articles/[slug]";</script>

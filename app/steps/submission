@@ -1,0 +1,1371 @@
+<!DOCTYPE html><html lang="en" data-theme="light"> <head><!-- BismiLLAH: BirrStack fleet runtime — config, seam, and the area's client session guard. --><script src="/app-config.js"></script><script src="/fleet-seam.js"></script><script>
+      // Client session guard (static tier): the frontmatter gates are neutralized
+      // for the pure-static build; THIS guard owns the routing here. The node
+      // tier keeps its server-side gates (the seam sleeps without app-config.js).
+      window.__RF_GUARD_ROLE__ = 'user';
+      (function () {
+        function run() {
+          if (!window.__RF_SEAM__ || !window.__RF_SEAM__.onStaticTier) return;
+          window.__RF_SEAM__.me().then(function (s) {
+            window.__RF_SESSION__ = s;
+            try { document.dispatchEvent(new CustomEvent('rf:session-ready', { detail: s })); } catch (e) {}
+            if (!s) { window.__RF_SEAM__.redirectToSignin('session-expired'); return; }
+            if (window.__RF_GUARD_ROLE__ === 'admin' && s.user && s.user.role !== 'admin') { location.href = '/app'; return; }
+            try { document.documentElement.setAttribute('data-authed', '1'); } catch (e) {}
+          });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+      })();
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><title>Topic Shaping — Researchful</title><meta name="theme-color" content="#05B34D"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Researchful"><script src="/rf-ui.js"></script><script>
+      // Theme bootstrap — apply before paint to avoid flash
+      (function() {
+        try {
+          var stored = localStorage.getItem('rf-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored || (prefersDark ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.BifG4QPv.css">
+<link rel="stylesheet" href="/_astro/rf-app-steps-p.BLtin65-.css">
+<link rel="stylesheet" href="/_astro/index.CWtUUevo.css">
+<link rel="stylesheet" href="/_astro/index.CbOgfKPo.css">
+<link rel="stylesheet" href="/_astro/index.Cfirs0w1.css">
+<link rel="stylesheet" href="/_astro/index.fhnuR-8p.css"><script type="module" src="/_astro/hoisted.Dj4kU_Gt.js"></script></head> <body class="app-body" data-user-id="" data-project-id=""> <header class="app-header safe-top"> <div class="header-inner"> <div class="header-left"> <button class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="Open menu"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg> </button> <h1 class="header-title">Topic Shaping</h1> <div class="project-selector-v2" id="project-selector" data-astro-cid-wkts5xm6> <button type="button" class="ps2-toggle" id="project-selector-toggle" aria-label="Switch project" aria-expanded="false" data-astro-cid-wkts5xm6> <span class="ps2-toggle-icon" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> </span> <span class="ps2-toggle-text" data-astro-cid-wkts5xm6> <span class="ps2-toggle-label" data-astro-cid-wkts5xm6></span> <span class="ps2-toggle-sub" data-astro-cid-wkts5xm6>0 projects</span> </span> <svg class="ps2-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> </button> <div class="ps2-dropdown" id="project-selector-dropdown" hidden data-astro-cid-wkts5xm6> <div class="ps2-search" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" data-astro-cid-wkts5xm6></circle><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> <input type="text" id="project-selector-search-input" placeholder="Search projects..." data-astro-cid-wkts5xm6> </div> <div class="ps2-list" id="project-selector-list" data-astro-cid-wkts5xm6>  </div> <div class="ps2-footer" data-astro-cid-wkts5xm6> <a href="/app/projects/new" class="ps2-new-btn" data-astro-cid-wkts5xm6> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-wkts5xm6><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-astro-cid-wkts5xm6></path></svg> <span data-astro-cid-wkts5xm6>New project</span> </a> </div> </div> </div> <script>
+  (function() {
+    var toggle = document.getElementById('project-selector-toggle');
+    var dropdown = document.getElementById('project-selector-dropdown');
+    var search = document.getElementById('project-selector-search-input');
+    var items = document.querySelectorAll('.ps2-item');
+
+    if (!toggle || !dropdown) return;
+
+    function open() {
+      dropdown.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      if (search) setTimeout(function() { search.focus(); }, 50);
+    }
+    function close() {
+      dropdown.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    function toggleDropdown(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (dropdown.hidden) open(); else close();
+    }
+
+    toggle.onclick = toggleDropdown;
+
+    document.addEventListener('click', function(e) {
+      if (!e.target || !e.target.closest || !e.target.closest('#project-selector')) close();
+    });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
+
+    if (search) {
+      search.addEventListener('input', function() {
+        var q = search.value.toLowerCase();
+        items.forEach(function(item) {
+          var title = (item.getAttribute('data-title') || '').toLowerCase();
+          var topic = (item.getAttribute('data-topic') || '').toLowerCase();
+          item.style.display = (title.includes(q) || topic.includes(q)) ? '' : 'none';
+        });
+      });
+      search.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var firstVisible = Array.from(items).find(function(i) { return i.style.display !== 'none'; });
+          if (firstVisible) firstVisible.click();
+        }
+      });
+    }
+
+    // Switch project — preserves ?project= on ALL pages by rewriting current URL
+    items.forEach(function(item) {
+      item.addEventListener('click', function() {
+        var projectId = item.getAttribute('data-project-id');
+        var projectTitle = item.getAttribute('data-project-title');
+        if (!projectId) return;
+
+        try { localStorage.setItem('rf-current-project', projectId); } catch(e) {}
+        var labelEl = document.querySelector('.ps2-toggle-label');
+        if (labelEl) labelEl.textContent = projectTitle || 'Project';
+
+        // Rewrite the URL: replace any existing ?project=... and keep the rest of the path
+        var url = new URL(window.location.href);
+        url.searchParams.set('project', projectId);
+        var path = url.pathname;
+        // For app pages, stay on the same page, just update the project param
+        if (path === '/app' || path === '/app/' || path === '/app/flow' || path.indexOf('/app/steps/') === 0 || path.indexOf('/app/sources') === 0 || path.indexOf('/app/write') === 0 || path.indexOf('/app/data') === 0 || path.indexOf('/app/review') === 0) {
+          window.location.href = url.toString();
+        } else {
+          // For other pages, go to the project's current step (not the flow index)
+          // This ensures the user lands on the last step they were working on
+          window.location.href = '/app/flow?project=' + encodeURIComponent(projectId);
+        }
+      });
+    });
+  })();
+</script>  </div> <div class="header-actions"> <span class="status-dot online" id="status-dot" aria-label="Online" title="Online"></span> <button class="icon-btn theme-toggle" aria-label="Toggle theme" data-theme-toggle> <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"></circle><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> </button> <button type="button" class="avatar-btn" id="user-menu-toggle" data-user-menu-toggle aria-label="Open user menu" aria-haspopup="menu" aria-expanded="false"> <span class="avatar-initials">G</span> <svg class="avatar-caret" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> </div> </div> </header> <!-- Sidebar overlay (mobile) --> <div class="sidebar-overlay" id="sidebar-overlay" hidden></div> <!-- Collapsible sidebar --> <aside class="app-sidebar" id="app-sidebar" aria-label="Main menu" data-open="false"> <div class="sidebar-head"> <div class="platform-switcher" id="platform-switcher"> <button type="button" class="ps-toggle sidebar-brand" id="platform-switcher-toggle" aria-label="Switch platform" aria-expanded="false" aria-haspopup="menu" aria-controls="platform-switcher-dropdown"> <svg width="28" height="28" viewBox="0 0 24 24" fill="none"> <path d="M12 2L2 7l10 5 10-5-10-5z" stroke="#05B34D" stroke-width="1.5" stroke-linejoin="round"></path> <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="#05B34D" stroke-width="1.5" stroke-linejoin="round"></path> </svg> <span>Researchful <span class="brand-app-suffix"></span></span> <svg class="ps-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> <div class="ps-dropdown" id="platform-switcher-dropdown" hidden role="menu" aria-label="Switch platform"> <a href="/app" class="ps-item ${inferredApp === 'home' || inferredApp === 'flow' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchFlow</strong><span>8-step research management</span></div> </a> <a href="/app/lib" class="ps-item ${inferredApp === 'lib' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchLib</strong><span>Paper library & discovery</span></div> </a> <a href="/app/lounge" class="ps-item ${inferredApp === 'lounge' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>ResearchLounge</strong><span>Researcher social platform</span></div> </a> <a href="/app/lab" class="ps-item ${inferredApp === 'lab' ? 'active' : ''}" role="menuitem"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5"></path></svg> <div><strong>Research Lab</strong><span>Digital lab management</span></div> </a> </div> </div> <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="sidebar-section"> <div class="sidebar-section-title">Current project</div> <div class="sidebar-current-project"> <div class="scp-title"></div> <div class="scp-stage">Stage: Topic</div> </div> </div> <nav class="sidebar-nav"> <a href="/app" class="sidebar-nav-item active"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Home</span> </a> <a href="/app/flow?project=" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Flow (Research)</span> </a> <a href="/app/lib" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> <span>Lib (Papers)</span> </a> <a href="/app/lounge" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Lounge (Social)</span> </a> <a href="/app/lab" class="sidebar-nav-item "> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Lab (Tools)</span> </a> </nav> <div class="sidebar-section"> <div class="sidebar-section-title">Tools</div> <nav class="sidebar-nav"> <!-- Sources Library --> <a href="/app/sources?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M13 3v5h5M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>Sources Library</span> </a> <!-- Surveys mega menu --> <div class="sidebar-mega-menu" id="surveys-mega-menu"> <button type="button" class="sidebar-nav-item mega-menu-toggle" id="surveys-mega-toggle"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Surveys</span> <svg class="mega-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> </button> <div class="mega-menu-content" id="surveys-mega-content" hidden> <a href="/app/data/instrument?project=" class="mega-menu-item"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> <span>Survey Builder</span> </a> <a href="/app/surveys?project=" class="mega-menu-item"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>All Surveys</span> </a> </div> </div> <a href="/app/data?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Dataset Manager</span> </a> <a href="/app/data/analyze?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Run Analysis</span> </a> <a href="/app/research-sessions?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg> <span>Research Sessions</span> </a> <a href="/app/collab?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="1.5"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Collaboration</span> </a> <a href="/app/milestones?project=" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Milestones</span> </a> </nav> </div> <div class="sidebar-section"> <div class="sidebar-section-title">Project steps</div> <nav class="sidebar-nav sidebar-steps"> <a href="/app/steps/topic?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">1</span>  <span>Topic</span> </a><a href="/app/steps/research?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">2</span>  <span>Research</span> </a><a href="/app/steps/data?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">3</span>  <span>Data</span> </a><a href="/app/steps/writing?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">4</span>  <span>Writing</span> </a><a href="/app/steps/submission?project=" class="sidebar-nav-item step  "> <span class="sidebar-step-num">5</span>  <span>Submit</span> </a> </nav> </div>  <div class="sidebar-footer"> <a href="/app/projects" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg> <span>My Projects</span> </a> <a href="/app/notifications" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Notifications</span> </a> <a href="/app/settings" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"></circle><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Settings</span> </a> <a href="/app/milestones" class="sidebar-nav-item"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Milestones</span> </a> </div> </aside> <main class="app-content ">  <div class="step-page"> <div class="step-nav" role="navigation" aria-label="Project steps" data-astro-cid-27urig6d> <a href="/app/steps/topic?project=" class="step-nav-item  " data-astro-cid-27urig6d> <span class="step-nav-num" data-astro-cid-27urig6d>1</span>  <span class="step-nav-label" data-astro-cid-27urig6d>Topic</span> </a><a href="/app/steps/research?project=" class="step-nav-item  " data-astro-cid-27urig6d> <span class="step-nav-num" data-astro-cid-27urig6d>2</span>  <span class="step-nav-label" data-astro-cid-27urig6d>Research</span> </a><a href="/app/steps/data?project=" class="step-nav-item  " data-astro-cid-27urig6d> <span class="step-nav-num" data-astro-cid-27urig6d>3</span>  <span class="step-nav-label" data-astro-cid-27urig6d>Data</span> </a><a href="/app/steps/writing?project=" class="step-nav-item  " data-astro-cid-27urig6d> <span class="step-nav-num" data-astro-cid-27urig6d>4</span>  <span class="step-nav-label" data-astro-cid-27urig6d>Writing</span> </a><a href="/app/steps/submission?project=" class="step-nav-item  " data-astro-cid-27urig6d> <span class="step-nav-num" data-astro-cid-27urig6d>5</span>  <span class="step-nav-label" data-astro-cid-27urig6d>Submit</span> </a> </div>  <div class="step-header"> <div class="step-icon"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> </div> <div> <h2>Topic Shaping</h2> <p class="step-desc">Define and refine your research topic</p> </div> </div> <!-- Step Progress: next/previous navigation + progress bar --> <div class="step-progress" data-project-id="" data-current-idx="0" data-astro-cid-tw2pkkao> <div class="sp-bar" data-astro-cid-tw2pkkao> <div class="sp-track" data-astro-cid-tw2pkkao> <div class="sp-fill" style="width: 20%" data-astro-cid-tw2pkkao></div> </div> <div class="sp-marker-row" data-astro-cid-tw2pkkao> <a href="/app/steps/topic?project=" class="sp-marker current " data-step="topic" data-astro-cid-tw2pkkao> <span class="sp-marker-dot" data-astro-cid-tw2pkkao>1</span> <span class="sp-marker-label" data-astro-cid-tw2pkkao>Topic</span> </a><a href="/app/steps/research?project=" class="sp-marker  " data-step="research" data-astro-cid-tw2pkkao> <span class="sp-marker-dot" data-astro-cid-tw2pkkao>2</span> <span class="sp-marker-label" data-astro-cid-tw2pkkao>Research</span> </a><a href="/app/steps/data?project=" class="sp-marker  " data-step="data" data-astro-cid-tw2pkkao> <span class="sp-marker-dot" data-astro-cid-tw2pkkao>3</span> <span class="sp-marker-label" data-astro-cid-tw2pkkao>Data</span> </a><a href="/app/steps/writing?project=" class="sp-marker  " data-step="writing" data-astro-cid-tw2pkkao> <span class="sp-marker-dot" data-astro-cid-tw2pkkao>4</span> <span class="sp-marker-label" data-astro-cid-tw2pkkao>Writing</span> </a><a href="/app/steps/submission?project=" class="sp-marker  " data-step="submission" data-astro-cid-tw2pkkao> <span class="sp-marker-dot" data-astro-cid-tw2pkkao>5</span> <span class="sp-marker-label" data-astro-cid-tw2pkkao>Submit</span> </a> </div> </div> <div class="sp-actions" data-astro-cid-tw2pkkao> <span class="sp-placeholder" data-astro-cid-tw2pkkao></span> <div class="sp-progress-info" data-astro-cid-tw2pkkao> <span class="sp-step-count" data-astro-cid-tw2pkkao>Step 1 of 5</span>  </div> <a href="/app/steps/research?project=" class="btn btn-primary btn-sm sp-next" data-target-step="research" data-astro-cid-tw2pkkao>
+Next: Research <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-tw2pkkao><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-tw2pkkao></path></svg> </a> </div> </div> <!-- Floating next/previous buttons — appear after scrolling down, for easier access --> <div class="floating-step-nav" id="floating-step-nav" hidden data-astro-cid-tw2pkkao> <span class="fsn-btn fsn-disabled" aria-disabled="true" data-astro-cid-tw2pkkao> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-tw2pkkao><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-tw2pkkao></path></svg> </span> <span class="fsn-label" data-astro-cid-tw2pkkao>Step 1/5</span> <a href="/app/steps/research?project=" class="fsn-btn fsn-next" aria-label="Next: Research" data-astro-cid-tw2pkkao> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-tw2pkkao><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-tw2pkkao></path></svg> </a> </div> <script>
+  // Show floating nav when user scrolls past the StepProgress card
+  (function() {
+    var floating = document.getElementById('floating-step-nav');
+    var stepProgress = document.querySelector('.step-progress');
+    if (!floating || !stepProgress) return;
+
+    function checkScroll() {
+      var rect = stepProgress.getBoundingClientRect();
+      // Show floating nav when the StepProgress card is scrolled out of view (above viewport)
+      if (rect.bottom < 0) {
+        floating.hidden = false;
+      } else {
+        floating.hidden = true;
+      }
+    }
+    window.addEventListener('scroll', checkScroll, { passive: true });
+    checkScroll();
+  })();
+</script> <script>
+  // Persist current step to project when user lands on a step page
+  (function() {
+    var container = document.querySelector('.step-progress');
+    if (!container) return;
+    var projectId = container.getAttribute('data-project-id');
+    var currentStep = container.getAttribute('data-current-step');
+    var currentIdx = parseInt(container.getAttribute('data-current-idx'), 10);
+    if (!projectId || !currentStep) return;
+
+    // Fire and forget — save the stage + step index
+    fetch('/api/projects/' + projectId + '/stage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ stage: currentStep, currentStepIndex: currentIdx })
+    }).catch(function() {});
+
+    // When user clicks Next/Previous, the new page will save the new stage on load
+  })();
+</script>  <!-- Tabbed content: Step Content | Todos --> <div class="step-tabs"> <button type="button" class="step-tab active" data-tab="content"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> <span>Step Content</span> </button> <button type="button" class="step-tab" data-tab="todos"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> <span>Todos</span>  </button> </div> <!-- Tab: Step Content --> <div class="step-tab-panel active" id="tab-content">          </div> <!-- Tab: Todos (replaces milestones) --> <div class="step-tab-panel" id="tab-todos" hidden> <section class="card todos-card"> <div class="todos-header"> <h3>Todos for Topic Shaping</h3> <div class="todos-actions"> <button class="btn btn-secondary btn-sm" id="generate-todos-btn" data-project-id=""> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+Generate with AI
+</button> <button class="btn btn-ghost btn-sm" id="add-todo-btn"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+Add Todo
+</button> </div> </div> <!-- Todo stats --> <div class="todo-stats"> <span class="todo-stat"><strong>0</strong> done</span> <span class="todo-stat"><strong>0</strong> in progress</span> <span class="todo-stat"><strong>0</strong> pending</span> <span class="todo-stat"><strong>0</strong> blocked</span> </div> <!-- Progress bar -->  <!-- Todo list --> <div id="todo-list" class="todo-list"> <div class="todo-empty"> <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg> <p>No todos yet for this step.</p> <p>Click "Generate with AI" to auto-create todos, or "Add Todo" to create manually.</p> </div> </div> </section> </div> </div>  <div class="add-todo-modal" id="add-todo-modal" hidden> <div class="atm-overlay" id="atm-overlay"></div> <div class="atm-content"> <div class="atm-header"> <h3>Add Todo</h3> <button class="atm-close" id="atm-close" aria-label="Close"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg> </button> </div> <div class="atm-body"> <label class="atm-field"> <span>Todo title *</span> <input type="text" id="atm-title" placeholder="e.g., Review methodology section"> </label> <label class="atm-field"> <span>Description (optional)</span> <textarea id="atm-desc" rows="2" placeholder="Additional details..."></textarea> </label> <label class="atm-field"> <span>Due date (optional)</span> <input type="date" id="atm-due"> </label> </div> <div class="atm-footer"> <button class="btn btn-ghost btn-sm" id="atm-cancel">Cancel</button> <button class="btn btn-primary btn-sm" id="atm-create">Add Todo</button> </div> </div> </div>  <div class="delete-todo-modal" id="delete-todo-modal" hidden> <div class="dtm-overlay" id="delete-todo-overlay"></div> <div class="dtm-content"> <div class="dtm-header"> <h3>Delete Todo?</h3> </div> <div class="dtm-body"> <p>Are you sure you want to delete this todo? This action cannot be undone.</p> </div> <div class="dtm-footer"> <button class="btn btn-ghost btn-sm" id="delete-todo-cancel">Cancel</button> <button class="btn btn-primary btn-sm" id="delete-todo-confirm" style="background: var(--color-danger);">Delete</button> </div> </div> </div>  </main>  <!-- Dual bottom navigation: step nav row on TOP (only in Flow project context), general nav row on BOTTOM --> <nav class="bottom-nav safe-bottom" aria-label="Primary navigation">  <!-- General nav — 5-app nav shown in Flow context, simplified nav for other apps --> <div class="bottom-nav-row general-nav" data-current-app="home"> <a href="/app" class="tab-item app-home active" style="--app-color: var(--color-primary)"> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Home</span> </a><a href="/app/flow?project=" class="tab-item app-flow " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l4-4 4 4 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Flow</span> </a><a href="/app/lib" class="tab-item app-lib " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> <span>Lib</span> </a><a href="/app/lounge" class="tab-item app-lounge " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Lounge</span> </a><a href="/app/lab" class="tab-item app-lab " style=""> <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3v6.5l-5 9A2 2 0 005.7 21h12.6a2 2 0 001.7-2.5l-5-9V3M9 3h6M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> <span>Lab</span> </a> </div> </nav> <script>
+      // Theme toggle
+      document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        try { localStorage.setItem('rf-theme', next); } catch (e) {}
+        fetch('/api/preferences/theme', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: next }) }).catch(() => {});
+      });
+
+      // Sidebar toggle — mobile
+      (function() {
+        const sidebar = document.getElementById('app-sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const toggle = document.getElementById('sidebar-toggle');
+        const close = document.getElementById('sidebar-close');
+        if (!sidebar || !overlay || !toggle) return;
+
+        function openSidebar() {
+          sidebar.setAttribute('data-open', 'true');
+          sidebar.classList.add('open');
+          overlay.hidden = false;
+          document.body.style.overflow = 'hidden';
+        }
+        function closeSidebar() {
+          sidebar.setAttribute('data-open', 'false');
+          sidebar.classList.remove('open');
+          overlay.hidden = true;
+          document.body.style.overflow = '';
+        }
+        toggle.addEventListener('click', openSidebar);
+        close?.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSidebar(); });
+        // Auto-close on nav click (mobile)
+        sidebar.querySelectorAll('a').forEach(a => {
+          a.addEventListener('click', () => { if (window.innerWidth < 1024) closeSidebar(); });
+        });
+      })();
+
+      // Online/offline status dot
+      (function() {
+        const dot = document.getElementById('status-dot');
+        if (!dot) return;
+        function updateStatus() {
+          if (navigator.onLine) {
+            dot.className = 'status-dot online';
+            dot.title = 'Online';
+          } else {
+            dot.className = 'status-dot offline';
+            dot.title = 'Offline — changes will sync when connected';
+            window.rf?.toast('You are offline. Changes will sync when connected.', 'warning');
+          }
+        }
+        window.addEventListener('online', () => { updateStatus(); window.rf?.toast('Back online', 'success'); });
+        window.addEventListener('offline', updateStatus);
+        updateStatus();
+      })();
+
+      // Service worker registration (PWA)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      // Persist current project ID to localStorage on every page load
+      (function() {
+        const projectId = document.body.getAttribute('data-project-id');
+        if (projectId) {
+          try { localStorage.setItem('rf-current-project', projectId); } catch (e) {}
+        }
+      })();
+
+      // Mega menu toggle (Surveys)
+      (function() {
+        var toggle = document.getElementById('surveys-mega-toggle');
+        var content = document.getElementById('surveys-mega-content');
+        if (!toggle || !content) return;
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          e.preventDefault();
+          content.hidden = !content.hidden;
+          toggle.classList.toggle('open');
+        });
+        // Close when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!e.target || !e.target.closest || !e.target.closest('#surveys-mega-menu')) {
+            content.hidden = true;
+            toggle.classList.remove('open');
+          }
+        });
+      })();
+
+      // Platform switcher toggle
+      (function() {
+        var switcher = document.getElementById('platform-switcher');
+        var toggle = document.getElementById('platform-switcher-toggle');
+        var dropdown = document.getElementById('platform-switcher-dropdown');
+        if (!switcher || !toggle || !dropdown) return;
+        toggle.addEventListener('click', function(e) {
+          e.stopPropagation();
+          e.preventDefault();
+          var isOpen = !dropdown.hidden;
+          dropdown.hidden = isOpen;
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          var chevron = toggle.querySelector('.ps-chevron');
+          if (chevron) chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
+        });
+        function close() {
+          dropdown.hidden = true;
+          toggle.setAttribute('aria-expanded', 'false');
+          var chevron = toggle.querySelector('.ps-chevron');
+          if (chevron) chevron.style.transform = '';
+        }
+        document.addEventListener('click', function(e) {
+          if (!dropdown.hidden && !e.target.closest('#platform-switcher')) close();
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && !dropdown.hidden) close();
+        });
+      })();
+    </script> <div class="user-menu-backdrop" data-user-menu-backdrop hidden data-astro-cid-guvym5dx></div> <aside class="user-menu" data-user-menu role="dialog" aria-modal="false" aria-label="User menu" hidden data-astro-cid-guvym5dx> <!-- Identity block --> <div class="um-identity" data-astro-cid-guvym5dx> <div class="um-avatar" aria-hidden="true" data-astro-cid-guvym5dx> <span data-astro-cid-guvym5dx>G</span> </div> <div class="um-id-body" data-astro-cid-guvym5dx> <span class="um-name" data-astro-cid-guvym5dx>Guest</span>  </div> </div> <!-- Wallet balance row — shown only when walletBalance prop is provided. --> <a href="/app/billing" class="um-wallet-row" data-um-link data-astro-cid-guvym5dx> <div class="um-wallet-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5M18 12a2 2 0 100 4h3v-4h-3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </div> <div class="um-wallet-body" data-astro-cid-guvym5dx> <span class="um-wallet-label" data-astro-cid-guvym5dx>Wallet balance</span> <span class="um-wallet-hint" data-astro-cid-guvym5dx>Top up for pay-as-you-go usage</span> </div> <span class="um-wallet-amount" data-astro-cid-guvym5dx>$0.00</span> <svg class="um-wallet-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> <!-- Platform switcher strip --> <div class="um-platforms" role="tablist" aria-label="Switch platform" data-astro-cid-guvym5dx> <a href="/app" class="um-platform is-current" role="tab" aria-selected="true" title="ResearchFlow" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path><circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle></svg>    <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchFlow</span> </a><a href="/app/lib" class="um-platform " role="tab" aria-selected="false" title="ResearchLib" data-astro-cid-guvym5dx>  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M4 19V5l8-2v16M12 5l8 2v12" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>   <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLib</span> </a><a href="/app/lounge" class="um-platform " role="tab" aria-selected="false" title="ResearchLounge" data-astro-cid-guvym5dx>   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><circle cx="17" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M3 20c0-3 3-5 6-5s6 2 6 5M14 20c0-2 2-3.5 4-3.5s4 1.5 4 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg>  <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLounge</span> </a><a href="/app/lab" class="um-platform " role="tab" aria-selected="false" title="ResearchLab" data-astro-cid-guvym5dx>    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M9 3v6M15 3v6M9 9h6M7 9v8a4 4 0 004 4h2a4 4 0 004-4V9M11 13v4M13 13v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span class="um-platform-label" data-astro-cid-guvym5dx>ResearchLab</span> </a> </div> <!-- Quick links --> <nav class="um-links" aria-label="User actions" data-astro-cid-guvym5dx> <a href="/app" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></rect></svg>         </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Dashboard</span> <span class="um-link-hint" data-astro-cid-guvym5dx>All platforms</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/projects" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2v11z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>   </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>My Projects</span> <span class="um-link-hint" data-astro-cid-guvym5dx>ResearchFlow projects</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/notifications" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>     </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Notifications</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Mentions and updates</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a><a href="/app/settings" class="um-link" data-um-link data-astro-cid-guvym5dx> <span class="um-link-icon" aria-hidden="true" data-astro-cid-guvym5dx>      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg>    </span> <span class="um-link-body" data-astro-cid-guvym5dx> <span class="um-link-label" data-astro-cid-guvym5dx>Account Settings</span> <span class="um-link-hint" data-astro-cid-guvym5dx>Email, password, theme</span> </span> <svg class="um-link-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> </a> </nav> <!-- Theme toggle row --> <div class="um-theme-row" data-astro-cid-guvym5dx> <span class="um-theme-label" data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx> <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle> <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path> </svg> <span data-astro-cid-guvym5dx>Theme</span> </span> <div class="um-theme-toggle" role="group" aria-label="Theme" data-astro-cid-guvym5dx> <button type="button" class="um-theme-btn" data-um-theme="light" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" data-astro-cid-guvym5dx></circle><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Light</span> </button> <button type="button" class="um-theme-btn" data-um-theme="dark" aria-pressed="false" data-astro-cid-guvym5dx> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" data-astro-cid-guvym5dx><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Dark</span> </button> </div> </div> <!-- Sign out --> <form method="POST" action="/api/auth/signout" class="um-signout-form" data-astro-cid-guvym5dx> <button type="submit" class="um-signout" data-um-link data-astro-cid-guvym5dx> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-astro-cid-guvym5dx><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-guvym5dx></path></svg> <span data-astro-cid-guvym5dx>Sign out</span> </button> </form> </aside> <script>
+  (function () {
+    var toggle = document.querySelector('[data-user-menu-toggle]');
+    var menu = document.querySelector('[data-user-menu]');
+    var backdrop = document.querySelector('[data-user-menu-backdrop]');
+    if (!toggle || !menu || !backdrop) return;
+
+    var isOpen = false;
+    function open() {
+      if (isOpen) return;
+      isOpen = true;
+      menu.hidden = false;
+      backdrop.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(function () {
+        menu.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+    }
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      menu.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      toggle.setAttribute('aria-expanded', 'false');
+      setTimeout(function () {
+        menu.hidden = true;
+        backdrop.hidden = true;
+      }, 180);
+    }
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isOpen) close(); else open();
+    });
+    backdrop.addEventListener('click', close);
+    document.addEventListener('click', function (e) {
+      if (!isOpen) return;
+      if (menu.contains(e.target) || toggle.contains(e.target)) return;
+      close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) close();
+    });
+    // Close when any internal link is clicked (so navigation feels snappy)
+    menu.querySelectorAll('[data-um-link]').forEach(function (el) {
+      el.addEventListener('click', function () { setTimeout(close, 60); });
+    });
+    // Theme toggle inside menu — keep in sync with the page toggle
+    var themeBtns = menu.querySelectorAll('[data-um-theme]');
+    function syncThemeBtns() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      themeBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-um-theme') === current ? 'true' : 'false');
+      });
+    }
+    syncThemeBtns();
+    themeBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-um-theme');
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('rf-theme', t); } catch (e) {}
+        syncThemeBtns();
+        // Notify any other theme toggles on the page
+        document.dispatchEvent(new CustomEvent('rf:theme-changed', { detail: { theme: t } }));
+      });
+    });
+    document.addEventListener('rf:theme-changed', syncThemeBtns);
+  })();
+</script>  <div class="rf-dialog-root" id="rf-dialog-root" hidden data-astro-cid-wkwg2357> <div class="rf-dialog-backdrop" data-rf-dialog-close data-astro-cid-wkwg2357></div> <div class="rf-dialog" role="dialog" aria-modal="true" aria-labelledby="rf-dialog-title" aria-describedby="rf-dialog-body" tabindex="-1" data-astro-cid-wkwg2357> <div class="rf-dialog-icon-wrap" id="rf-dialog-icon-wrap" aria-hidden="true" data-astro-cid-wkwg2357> <!-- Icon injected per-call --> </div> <h2 class="rf-dialog-title" id="rf-dialog-title" data-astro-cid-wkwg2357></h2> <div class="rf-dialog-body" id="rf-dialog-body" data-astro-cid-wkwg2357></div> <div class="rf-dialog-input-wrap" id="rf-dialog-input-wrap" hidden data-astro-cid-wkwg2357> <label class="rf-dialog-input-label" id="rf-dialog-input-label" for="rf-dialog-input" data-astro-cid-wkwg2357></label> <input class="rf-dialog-input" id="rf-dialog-input" type="text" autocomplete="off" data-astro-cid-wkwg2357> <p class="rf-dialog-input-hint" id="rf-dialog-input-hint" hidden data-astro-cid-wkwg2357></p> </div> <div class="rf-dialog-actions" id="rf-dialog-actions" data-astro-cid-wkwg2357> <button type="button" class="rf-dialog-btn rf-dialog-btn-cancel" data-rf-dialog-cancel id="rf-dialog-cancel" data-astro-cid-wkwg2357> <span id="rf-dialog-cancel-label" data-astro-cid-wkwg2357>Cancel</span> </button> <button type="button" class="rf-dialog-btn rf-dialog-btn-confirm" data-rf-dialog-confirm id="rf-dialog-confirm" data-astro-cid-wkwg2357> <span id="rf-dialog-confirm-label" data-astro-cid-wkwg2357>Confirm</span> </button> </div> </div> </div> <script>
+  (function () {
+    if (window.rf && window.rf._dialogReady) return;
+    window.rf = window.rf || {};
+
+    var root = document.getElementById('rf-dialog-root');
+    if (!root) return;
+    var backdrop = root.querySelector('.rf-dialog-backdrop');
+    var dialog = root.querySelector('.rf-dialog');
+    var titleEl = root.querySelector('#rf-dialog-title');
+    var bodyEl = root.querySelector('#rf-dialog-body');
+    var iconWrap = root.querySelector('#rf-dialog-icon-wrap');
+    var inputWrap = root.querySelector('#rf-dialog-input-wrap');
+    var inputEl = root.querySelector('#rf-dialog-input');
+    var inputLabel = root.querySelector('#rf-dialog-input-label');
+    var inputHint = root.querySelector('#rf-dialog-input-hint');
+    var cancelBtn = root.querySelector('#rf-dialog-cancel');
+    var confirmBtn = root.querySelector('#rf-dialog-confirm');
+    var cancelLabel = root.querySelector('#rf-dialog-cancel-label');
+    var confirmLabel = root.querySelector('#rf-dialog-confirm-label');
+    var actionsWrap = root.querySelector('#rf-dialog-actions');
+
+    var currentResolve = null;
+    var currentMode = null; // 'confirm' | 'prompt' | 'alert'
+    var lastFocused = null;
+
+    var ICONS = {
+      warning: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      danger: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      info: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8h.01M11 12h1v4h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      success: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      edit: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      question: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function open(opts) {
+      opts = opts || {};
+      currentMode = opts.mode || 'confirm';
+      lastFocused = document.activeElement;
+
+      // Title + body
+      titleEl.textContent = opts.title || (currentMode === 'alert' ? 'Notice' : currentMode === 'prompt' ? 'Input required' : 'Please confirm');
+      bodyEl.innerHTML = opts.messageHtml ? opts.messageHtml : '<p>' + escapeHtml(opts.message || opts.body || '') + '</p>';
+
+      // Icon
+      var iconName = opts.icon || (currentMode === 'alert' ? 'info' : currentMode === 'prompt' ? 'edit' : opts.danger ? 'danger' : 'question');
+      iconWrap.innerHTML = ICONS[iconName] || ICONS.question;
+      iconWrap.setAttribute('data-icon', iconName);
+
+      // Variant
+      dialog.setAttribute('data-variant', opts.danger ? 'danger' : iconName);
+
+      // Input (prompt only)
+      if (currentMode === 'prompt') {
+        inputWrap.hidden = false;
+        inputLabel.textContent = opts.label || 'Value';
+        inputEl.value = opts.defaultValue || '';
+        inputEl.placeholder = opts.placeholder || '';
+        inputEl.type = opts.inputType || 'text';
+        if (opts.hint) { inputHint.hidden = false; inputHint.textContent = opts.hint; }
+        else { inputHint.hidden = true; inputHint.textContent = ''; }
+      } else {
+        inputWrap.hidden = true;
+      }
+
+      // Buttons
+      if (currentMode === 'alert') {
+        cancelBtn.hidden = true;
+        confirmLabel.textContent = opts.confirmLabel || 'OK';
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      } else {
+        cancelBtn.hidden = false;
+        cancelLabel.textContent = opts.cancelLabel || 'Cancel';
+        confirmLabel.textContent = opts.confirmLabel || (currentMode === 'prompt' ? 'Save' : 'Confirm');
+        confirmBtn.setAttribute('data-variant', opts.danger ? 'danger' : 'primary');
+      }
+
+      // Show
+      root.hidden = false;
+      requestAnimationFrame(function () {
+        dialog.classList.add('is-open');
+        backdrop.classList.add('is-visible');
+      });
+      document.body.style.overflow = 'hidden';
+
+      // Focus
+      setTimeout(function () {
+        if (currentMode === 'prompt') {
+          inputEl.focus();
+          if (inputEl.value && opts.selectOnFocus !== false) inputEl.select();
+        } else {
+          confirmBtn.focus();
+        }
+      }, 50);
+
+      return new Promise(function (resolve) { currentResolve = resolve; });
+    }
+
+    function close(result) {
+      if (!currentResolve) return;
+      dialog.classList.remove('is-open');
+      backdrop.classList.remove('is-visible');
+      document.body.style.overflow = '';
+      var r = currentResolve;
+      currentResolve = null;
+      currentMode = null;
+      setTimeout(function () {
+        root.hidden = true;
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+          try { lastFocused.focus(); } catch (e) {}
+        }
+        r(result);
+      }, 180);
+    }
+
+    function cancel() {
+      if (currentMode === 'alert') { close(true); return; }
+      if (currentMode === 'prompt') { close(null); return; }
+      close(false);
+    }
+    function confirm() {
+      if (currentMode === 'prompt') {
+        var val = inputEl.value;
+        // Optional validator
+        if (currentValidator && !currentValidator(val)) return;
+        close(val);
+        return;
+      }
+      if (currentMode === 'alert') { close(true); return; }
+      close(true);
+    }
+
+    var currentValidator = null;
+
+    // Public API
+    window.rf.alert = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'alert';
+      return open(opts);
+    };
+    window.rf.confirm = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'confirm';
+      return open(opts);
+    };
+    window.rf.prompt = function (opts) {
+      if (typeof opts === 'string') opts = { message: opts };
+      opts = opts || {};
+      opts.mode = 'prompt';
+      if (opts.validate) currentValidator = opts.validate;
+      else currentValidator = null;
+      return open(opts);
+    };
+
+    // Event bindings
+    cancelBtn.addEventListener('click', cancel);
+    confirmBtn.addEventListener('click', confirm);
+    backdrop.addEventListener('click', cancel);
+    document.addEventListener('keydown', function (e) {
+      if (root.hidden || !currentResolve) return;
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      else if (e.key === 'Enter' && currentMode === 'prompt' && document.activeElement === inputEl) {
+        e.preventDefault(); confirm();
+      }
+    });
+
+    window.rf._dialogReady = true;
+  })();
+</script>  </body></html> <script>
+  // === Tab switching ===
+  document.querySelectorAll('.step-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.step-tab').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      var target = tab.getAttribute('data-tab');
+      document.querySelectorAll('.step-tab-panel').forEach(function(p) { p.classList.remove('active'); p.hidden = true; });
+      var panel = document.getElementById('tab-' + target);
+      if (panel) { panel.classList.add('active'); panel.hidden = false; }
+    });
+  });
+
+  // === Generate todos with AI (same as milestones) ===
+  document.getElementById('generate-todos-btn')?.addEventListener('click', async function(e) {
+    var btn = e.currentTarget;
+    var projectId = btn.dataset.projectId;
+    var step = btn.dataset.step;
+    btn.disabled = true; btn.textContent = 'Generating...';
+    window.rf?.loading(true);
+    try {
+      var res = await fetch('/api/ai/chat', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          agent: 'orchestrator',
+          projectId: projectId,
+          message: 'Generate 4-6 specific todos for the "' + step + '" step of a research project. Return ONLY a JSON array of strings, each being a todo title.'
+        })
+      });
+      var data = await res.json();
+      window.rf?.loading(false);
+      if (data.ok && data.content) {
+        var todos = [];
+        try { todos = JSON.parse(data.content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()); } catch { todos = [data.content]; }
+        for (var i = 0; i < todos.length; i++) {
+          await fetch('/api/milestones', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ projectId: projectId, title: todos[i], sortOrder: i, stepKey: step })
+          });
+        }
+        window.rf?.toast(todos.length + ' todos generated for ' + step, 'success');
+        setTimeout(function() { window.location.reload(); }, 1000);
+      } else {
+        window.rf?.toast('Could not generate todos', 'error');
+        btn.disabled = false; btn.textContent = 'Generate with AI';
+      }
+    } catch (e) { window.rf?.loading(false); window.rf?.toast('Network error', 'error'); btn.disabled = false; btn.textContent = 'Generate with AI'; }
+  });
+
+  // === Todo checkbox toggle — auto-update without reload ===
+  document.querySelectorAll('.todo-checkbox').forEach(function(cb) {
+    cb.addEventListener('click', async function() {
+      var todoId = cb.getAttribute('data-todo-id');
+      var currentStatus = cb.getAttribute('data-current-status');
+      var newStatus = currentStatus === 'done' ? 'pending' : 'done';
+      try {
+        var res = await fetch('/api/milestones?id=' + todoId, {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) {
+          window.rf?.toast(newStatus === 'done' ? 'Todo completed!' : 'Todo reopened', 'success');
+          // Update UI without reload
+          var item = cb.closest('.todo-item');
+          if (item) {
+            item.className = 'todo-item status-' + newStatus;
+            cb.setAttribute('data-current-status', newStatus);
+            var checkbox = item.querySelector('.todo-checkbox');
+            if (checkbox) {
+              checkbox.innerHTML = newStatus === 'done' ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (newStatus === 'in_progress' ? '<span class="todo-spinner"></span>' : '');
+            }
+            var title = item.querySelector('.todo-title');
+            if (title) title.className = 'todo-title ' + (newStatus === 'done' ? 'done' : '');
+            var select = item.querySelector('.todo-status-select');
+            if (select) select.value = newStatus;
+          }
+          updateTodoStats();
+        }
+      } catch (e) { window.rf?.toast('Failed to update todo', 'error'); }
+    });
+  });
+
+  // === Todo status select — auto-update without reload ===
+  document.querySelectorAll('.todo-status-select').forEach(function(sel) {
+    sel.addEventListener('change', async function() {
+      var todoId = sel.getAttribute('data-todo-id');
+      var newStatus = sel.value;
+      try {
+        var res = await fetch('/api/milestones?id=' + todoId, {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) {
+          window.rf?.toast('Status updated', 'success');
+          // Update UI without reload
+          var item = sel.closest('.todo-item');
+          if (item) {
+            item.className = 'todo-item status-' + newStatus;
+            var cb = item.querySelector('.todo-checkbox');
+            if (cb) {
+              cb.setAttribute('data-current-status', newStatus);
+              cb.innerHTML = newStatus === 'done' ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (newStatus === 'in_progress' ? '<span class="todo-spinner"></span>' : '');
+            }
+            var title = item.querySelector('.todo-title');
+            if (title) title.className = 'todo-title ' + (newStatus === 'done' ? 'done' : '');
+          }
+          updateTodoStats();
+        }
+      } catch (e) { window.rf?.toast('Failed to update status', 'error'); }
+    });
+  });
+
+  // === Update todo stats without reload ===
+  function updateTodoStats() {
+    var items = document.querySelectorAll('.todo-item');
+    var done = 0, inProg = 0, pending = 0, blocked = 0;
+    items.forEach(function(item) {
+      if (item.classList.contains('status-done')) done++;
+      else if (item.classList.contains('status-in_progress')) inProg++;
+      else if (item.classList.contains('status-pending')) pending++;
+      else if (item.classList.contains('status-blocked')) blocked++;
+    });
+    var stats = document.querySelectorAll('.todo-stat strong');
+    if (stats[0]) stats[0].textContent = done;
+    if (stats[1]) stats[1].textContent = inProg;
+    if (stats[2]) stats[2].textContent = pending;
+    if (stats[3]) stats[3].textContent = blocked;
+    // Update progress bar
+    var fill = document.querySelector('.todo-progress-fill');
+    if (fill && items.length > 0) fill.style.width = (done / items.length * 100) + '%';
+  }
+
+  // === Todo delete — modal confirmation ===
+  var deleteTodoModal = document.getElementById('delete-todo-modal');
+  var deleteTodoId = null;
+  document.querySelectorAll('.todo-delete-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      deleteTodoId = btn.getAttribute('data-todo-id');
+      if (deleteTodoModal) deleteTodoModal.hidden = false;
+    });
+  });
+  document.getElementById('delete-todo-cancel')?.addEventListener('click', function() { if (deleteTodoModal) deleteTodoModal.hidden = true; deleteTodoId = null; });
+  document.getElementById('delete-todo-overlay')?.addEventListener('click', function() { if (deleteTodoModal) deleteTodoModal.hidden = true; deleteTodoId = null; });
+  document.getElementById('delete-todo-confirm')?.addEventListener('click', async function() {
+    if (!deleteTodoId) return;
+    try {
+      var res = await fetch('/api/milestones?id=' + deleteTodoId, { method: 'DELETE' });
+      if (res.ok) {
+        window.rf?.toast('Todo deleted', 'success');
+        // Remove from DOM without reload
+        var item = document.querySelector('.todo-item[data-todo-id="' + deleteTodoId + '"]');
+        if (item) item.remove();
+        updateTodoStats();
+        if (deleteTodoModal) deleteTodoModal.hidden = true;
+        deleteTodoId = null;
+      }
+    } catch (e) { window.rf?.toast('Failed to delete', 'error'); }
+  });
+
+  // === Todo title inline edit (contenteditable) ===
+  document.querySelectorAll('.todo-title[contenteditable]').forEach(function(el) {
+    var originalText = el.textContent;
+    el.addEventListener('blur', async function() {
+      var newText = el.textContent.trim();
+      if (newText === originalText) return;
+      if (!newText) { el.textContent = originalText; return; }
+      var todoId = el.getAttribute('data-todo-id');
+      try {
+        var res = await fetch('/api/milestones?id=' + todoId, {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title: newText })
+        });
+        if (res.ok) { window.rf?.toast('Title updated', 'success'); originalText = newText; }
+        else { el.textContent = originalText; }
+      } catch { el.textContent = originalText; }
+    });
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+      if (e.key === 'Escape') { el.textContent = originalText; el.blur(); }
+    });
+  });
+
+  // === Todo notes toggle ===
+  document.querySelectorAll('.todo-notes-toggle').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var todoId = btn.getAttribute('data-todo-id');
+      var content = document.querySelector('.todo-notes-content[data-todo-id="' + todoId + '"]');
+      if (content) content.hidden = !content.hidden;
+    });
+  });
+
+  // === Todo save notes + deadline ===
+  document.querySelectorAll('.todo-save-notes').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      var todoId = btn.getAttribute('data-todo-id');
+      var notesEl = document.querySelector('.todo-notes-input[data-todo-id="' + todoId + '"]');
+      var deadlineEl = document.querySelector('.todo-deadline-input[data-todo-id="' + todoId + '"]');
+      var notes = notesEl ? notesEl.value.trim() : '';
+      var deadline = deadlineEl ? deadlineEl.value : '';
+      var body = {};
+      if (notes) body.description = notes;
+      if (deadline) body.dueDate = new Date(deadline).toISOString();
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        var res = await fetch('/api/milestones?id=' + todoId, {
+          method: 'PUT', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (res.ok) {
+          window.rf?.toast('Notes saved', 'success');
+          var content = document.querySelector('.todo-notes-content[data-todo-id="' + todoId + '"]');
+          if (content) content.hidden = true;
+          // Update the displayed description
+          var descEl = document.querySelector('.todo-item[data-todo-id="' + todoId + '"] .todo-desc');
+          if (descEl) { if (notes) { descEl.textContent = notes; descEl.style.display = ''; } else descEl.style.display = 'none'; }
+          // Update due date display
+          var dueEl = document.querySelector('.todo-item[data-todo-id="' + todoId + '"] .todo-due');
+          if (dueEl && deadline) { dueEl.textContent = 'Due: ' + new Date(deadline).toLocaleDateString(); dueEl.style.display = ''; }
+        }
+      } catch { window.rf?.toast('Failed to save', 'error'); }
+      btn.disabled = false; btn.textContent = 'Save Notes';
+    });
+  });
+
+  // === Todo edit button (focus the title) ===
+  document.querySelectorAll('.todo-edit-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var todoId = btn.getAttribute('data-todo-id');
+      var titleEl = document.querySelector('.todo-title[data-todo-id="' + todoId + '"]');
+      if (titleEl) { titleEl.focus(); document.execCommand('selectAll', false, null); }
+    });
+  });
+
+  // === Add Todo Modal ===
+  var addTodoModal = document.getElementById('add-todo-modal');
+  var atmTitle = document.getElementById('atm-title');
+  var atmDesc = document.getElementById('atm-desc');
+  var atmDue = document.getElementById('atm-due');
+
+  document.getElementById('add-todo-btn')?.addEventListener('click', function() {
+    if (addTodoModal) addTodoModal.hidden = false;
+    if (atmTitle) setTimeout(function() { atmTitle.focus(); }, 100);
+  });
+  document.getElementById('atm-close')?.addEventListener('click', function() { if (addTodoModal) addTodoModal.hidden = true; });
+  document.getElementById('atm-cancel')?.addEventListener('click', function() { if (addTodoModal) addTodoModal.hidden = true; });
+  document.getElementById('atm-overlay')?.addEventListener('click', function() { if (addTodoModal) addTodoModal.hidden = true; });
+
+  document.getElementById('atm-create')?.addEventListener('click', async function() {
+    var title = atmTitle.value.trim();
+    if (!title) { window.rf?.toast('Title required', 'error'); return; }
+    var urlParams = new URLSearchParams(window.location.search);
+    // Fleet hydration fix: fall back to the live body[data-project-id] (set by the
+    // hydration script — the baked value is empty on static shells), and read the
+    // step from window.location (URLSearchParams has no .pathname).
+    var projectId = urlParams.get('project') || document.body.getAttribute('data-project-id') || '';
+    var step = (window.location.pathname.split('/').pop()) || 'topic';
+    var body = { projectId: projectId, title: title, sortOrder: 999, stepKey: step };
+    if (atmDesc.value.trim()) body.description = atmDesc.value.trim();
+    if (atmDue.value) body.dueDate = atmDue.value;
+    try {
+      var res = await fetch('/api/milestones', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        window.rf?.toast('Todo added', 'success');
+        if (addTodoModal) addTodoModal.hidden = true;
+        atmTitle.value = ''; atmDesc.value = ''; atmDue.value = '';
+        setTimeout(function() { window.location.reload(); }, 500);
+      } else { window.rf?.toast('Failed to add todo', 'error'); }
+    } catch (e) { window.rf?.toast('Network error', 'error'); }
+  });
+
+  // === Research run modal ===
+  var researchModal = document.getElementById('research-run-modal');
+  var runResearchBtn = document.getElementById('run-research-btn');
+  var rrmStart = document.getElementById('rrm-start');
+  var rrmCancel = document.getElementById('rrm-cancel');
+  var rrmClose = document.getElementById('rrm-close');
+  var rrmOverlay = document.getElementById('rrm-overlay');
+  var rrmTitleInput = document.getElementById('rrm-title');
+  var rrmQueryInput = document.getElementById('rrm-query');
+  var rrmMaxSources = document.getElementById('rrm-max-sources');
+  var rrmIncludeLib = document.getElementById('rrm-include-lib');
+  var rrmExtractFacts = document.getElementById('rrm-extract-facts');
+  var rrmGenerateKeyPoints = document.getElementById('rrm-generate-keypoints');
+  var selectedDepth = 'standard';
+  // Track a pending session-id (set when resuming via URL ?session=...) so that the
+  // next dispatched research run picks up the existing session instead of creating a new one.
+  var pendingSessionId = null;
+
+  function openResearchModal() {
+    if (!researchModal) return;
+    // Pre-fill the title from the query (if the user hasn't already typed one)
+    if (rrmTitleInput && !rrmTitleInput.value && rrmQueryInput) {
+      var q = (rrmQueryInput.value || '').trim();
+      if (q) rrmTitleInput.value = q.slice(0, 80);
+    }
+    researchModal.hidden = false;
+    // Focus the first input for keyboard users
+    setTimeout(function() { rrmTitleInput?.focus(); }, 50);
+  }
+
+  function closeResearchModal() {
+    if (researchModal) researchModal.hidden = true;
+  }
+
+  // Fleet hydration (static shell): the five step panels render client-side AFTER
+  // this script has run, so their elements do not exist at parse time here.
+  // Handlers below are wired by DOCUMENT DELEGATION (same behavior — fires for
+  // hydrated panels too; on the Node tier the elements exist at parse time and
+  // the delegation replaces the direct listeners 1:1, no double fire), and the
+  // panel element refs are re-resolved on the 'rf:step-refresh' event that the
+  // hydration script dispatches once the step panels are in the DOM.
+  function rfRefreshPanelRefs() {
+    // BismiLLAH (shell parity): researchModal MUST be re-resolved too — on the
+    // static tier the modal markup only exists AFTER the hydration script
+    // renders the research panel (the baked shell has none at parse time),
+    // so the parse-time capture is null and openResearchModal would no-op.
+    researchModal = document.getElementById('research-run-modal');
+    runResearchBtn = document.getElementById('run-research-btn');
+    rrmStart = document.getElementById('rrm-start');
+    rrmCancel = document.getElementById('rrm-cancel');
+    rrmClose = document.getElementById('rrm-close');
+    rrmOverlay = document.getElementById('rrm-overlay');
+    rrmTitleInput = document.getElementById('rrm-title');
+    rrmQueryInput = document.getElementById('rrm-query');
+    rrmMaxSources = document.getElementById('rrm-max-sources');
+    rrmIncludeLib = document.getElementById('rrm-include-lib');
+    rrmExtractFacts = document.getElementById('rrm-extract-facts');
+    rrmGenerateKeyPoints = document.getElementById('rrm-generate-keypoints');
+  }
+  document.addEventListener('rf:step-refresh', rfRefreshPanelRefs);
+  document.addEventListener('rf:step-refresh', function() { checkResumeSession(); });
+
+  document.addEventListener('click', function(e) {
+    var t = e.target && e.target.closest ? e.target.closest('#run-research-btn') : null;
+    if (!t) return;
+    runResearchBtn = t;
+    openResearchModal();
+  });
+  document.addEventListener('click', function(e) {
+    var t = e.target && e.target.closest ? e.target.closest('#rrm-cancel, #rrm-close, #rrm-overlay') : null;
+    if (!t) return;
+    closeResearchModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && researchModal && !researchModal.hidden) closeResearchModal();
+  });
+
+  // Depth selector — pill-style radio group (delegated: panels may hydrate late)
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.rrm-depth') : null;
+    if (!btn) return;
+    document.querySelectorAll('.rrm-depth').forEach(function(b) {
+      b.classList.remove('active');
+      b.setAttribute('aria-checked', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-checked', 'true');
+    selectedDepth = btn.getAttribute('data-depth') || 'standard';
+  });
+
+  // Clamp max sources to the [1, 30] range on input (delegated focusout)
+  document.addEventListener('focusout', function(e) {
+    if (!e.target || e.target.id !== 'rrm-max-sources') return;
+    var el = e.target;
+    var v = parseInt(el.value, 10);
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > 30) v = 30;
+    el.value = v;
+  });
+
+  /**
+   * Dispatch a deep research run.
+   *
+   * IMPORTANT (auto-background change): the research is now ALWAYS started in
+   * the background via /api/ai/research/run. The user no longer has to keep
+   * the page open — the session persists server-side even if the browser is
+   * closed. We immediately redirect to /app/research-sessions where the live
+   * progress (status, %, current step) is shown via polling, and the user
+   * can resume the trace from there if needed.
+   *
+   * The previous /api/ai/stream SSE flow died as soon as the user navigated
+   * away — that made the "background" claim misleading. The new flow uses
+   * /api/ai/research/run which uses setImmediate() to detach the pipeline
+   * from the request lifecycle entirely.
+   */
+  async function startResearch(opts) {
+    opts = opts || {};
+    var query = opts.query || ((rrmQueryInput?.value || '').trim()) || 'Find relevant academic sources for this research topic';
+    var title = opts.title || ((rrmTitleInput?.value || '').trim()) || query.slice(0, 80);
+    var sessionId = opts.sessionId || pendingSessionId || undefined;
+    var projectId = runResearchBtn?.dataset.projectId;
+
+    closeResearchModal();
+
+    if (runResearchBtn) {
+      runResearchBtn.disabled = true;
+      runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Starting...';
+    }
+
+    try {
+      var res = await fetch('/api/ai/research/run', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          message: query,
+          projectId: projectId,
+          title: title,
+          sessionId: sessionId,
+        })
+      });
+      var data = await res.json();
+      if (data.ok && data.sessionId) {
+        window.rf?.toast('Research started. Tracking progress live...', 'success');
+        // Use the AgentTrace component for live progress (same as Sources Curator)
+        var trace = window.rf?.agentTrace('research-trace', {});
+        if (trace) {
+          showAgentTraceProgress(data.sessionId, projectId, trace);
+        } else {
+          // Fallback to panel if AgentTrace not available
+          showLiveResearchProgress(data.sessionId, projectId);
+        }
+      } else {
+        window.rf?.toast(data.error || 'Failed to start research', 'error');
+        if (runResearchBtn) {
+          runResearchBtn.disabled = false;
+          runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Run Deep Research';
+        }
+      }
+    } catch (err) {
+      window.rf?.toast('Network error: ' + err.message, 'error');
+      if (runResearchBtn) {
+        runResearchBtn.disabled = false;
+        runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Run Deep Research';
+      }
+    }
+  }
+
+  /**
+   * Show live research progress using the AgentTrace component.
+   * Polls the session status and adds steps to the trace.
+   */
+  function showAgentTraceProgress(sid, pid, trace) {
+    if (runResearchBtn) {
+      runResearchBtn.disabled = true;
+      runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Running...';
+    }
+    trace.setStatus('running');
+    trace.setOutput('');
+
+    var pollCount = 0;
+    var maxPolls = 120;
+    var lastStep = '';
+    var stepLabels = { plan: 'Planning — generating search queries', search: 'Searching the web', fetch: 'Browsing and reading pages', extract: 'Extracting facts, quotes, and key points', synthesize: 'Synthesizing findings', save: 'Saving sources to library', complete: 'Complete' };
+
+    var poll = function() {
+      pollCount++;
+      if (pollCount > maxPolls) {
+        trace.addStep('error', { step: 'Timed out. Check sessions page.', progress: 100 });
+        trace.setStatus('error');
+        if (runResearchBtn) { runResearchBtn.disabled = false; runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Run Deep Research'; }
+        return;
+      }
+      fetch('/api/research-sessions?id=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
+        if (!data.session) { setTimeout(poll, 5000); return; }
+        var s = data.session;
+        var step = s.current_step || 'plan';
+
+        // Add step to trace when it changes
+        if (step !== lastStep) {
+          if (lastStep) {
+            trace.addStep(lastStep, { step: stepLabels[lastStep] || lastStep, progress: s.progress || 0, status: 'done' });
+          }
+          trace.addStep(step, { step: stepLabels[step] || step, progress: s.progress || 0, status: 'running' });
+          lastStep = step;
+        }
+
+        // Update progress
+        trace.addStep('progress', { step: stepLabels[step] || step, progress: s.progress || 0 });
+
+        // Parse checkpoint for sub-activities
+        if (s.checkpoint) {
+          try {
+            var cp = typeof s.checkpoint === 'string' ? JSON.parse(s.checkpoint) : s.checkpoint;
+            if (cp.fetchedContent && cp.fetchedContent.length > 0) {
+              cp.fetchedContent.forEach(function(fc) {
+                trace.addStep('browse', { step: 'Browsed: ' + (fc.title || fc.url || '').slice(0, 50), progress: s.progress || 0 });
+              });
+            }
+          } catch (e) {}
+        }
+
+        if (s.status === 'completed') {
+          trace.addStep('complete', { step: 'Research complete! ' + (s.sources_saved || 0) + ' new sources, ' + (s.sources_updated || 0) + ' updated.', progress: 100 });
+          // Try to show synthesis
+          if (s.results) {
+            try {
+              var results = typeof s.results === 'string' ? JSON.parse(s.results) : s.results;
+              if (results && results.content) {
+                trace.setOutput(results.content.slice(0, 500) + '...');
+              }
+            } catch (e) {}
+          }
+          trace.setStatus('done');
+          window.rf?.toast('Research complete! ' + (s.sources_saved || 0) + ' sources saved.', 'success');
+          if (runResearchBtn) { runResearchBtn.disabled = false; runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Run Deep Research'; }
+          // Refresh page after a delay to show new sources
+          setTimeout(function() { window.location.reload(); }, 5000);
+          return;
+        }
+        if (s.status === 'failed') {
+          trace.addStep('error', { step: 'Failed: ' + (s.error || 'Unknown error'), progress: 100 });
+          trace.setStatus('error');
+          window.rf?.toast('Research failed: ' + (s.error || 'Unknown'), 'error');
+          if (runResearchBtn) { runResearchBtn.disabled = false; runResearchBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Run Deep Research'; }
+          return;
+        }
+        setTimeout(poll, 4000);
+      }).catch(function() { setTimeout(poll, 5000); });
+    };
+    setTimeout(poll, 3000);
+  }
+
+  /**
+   * Show live research progress inline on the research step page.
+   * Creates a progress panel and polls the session status.
+   */
+  function showLiveResearchProgress(sid, pid) {
+    // Create or update the live progress panel
+    var panel = document.getElementById('live-research-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'live-research-panel';
+      panel.className = 'live-research-panel';
+      // Insert after the research section
+      var researchSection = document.querySelector('.research-section, .step-research-section, #research-section');
+      if (researchSection && researchSection.parentNode) {
+        researchSection.parentNode.insertBefore(panel, researchSection.nextSibling);
+      } else {
+        // Fallback: insert at top of main content
+        var main = document.querySelector('main, .app-content, .step-content');
+        if (main) main.prepend(panel);
+      }
+    }
+    panel.innerHTML = '<div class="lrp-header"><h3>Deep Research Progress</h3></div>' +
+      '<div class="lrp-progress-bar"><div class="lrp-fill" style="width:5%;"></div></div>' +
+      '<div class="lrp-info"><span class="lrp-status">Starting...</span> <span class="lrp-step"></span></div>' +
+      '<div class="lrp-actions"></div>';
+
+    var pollCount = 0;
+    var maxPolls = 120;
+    var lastStep = '';
+
+    var poll = function() {
+      pollCount++;
+      if (pollCount > maxPolls) {
+        panel.querySelector('.lrp-status').textContent = 'Timed out. Check sessions page.';
+        return;
+      }
+      fetch('/api/research-sessions?id=' + encodeURIComponent(sid)).then(function(r) { return r.json(); }).then(function(data) {
+        if (!data.session) { setTimeout(poll, 5000); return; }
+        var s = data.session;
+        var fill = panel.querySelector('.lrp-fill');
+        var statusEl = panel.querySelector('.lrp-status');
+        var stepEl = panel.querySelector('.lrp-step');
+        var actionsEl = panel.querySelector('.lrp-actions');
+        var statusColor = s.status === 'completed' ? 'var(--color-primary)' : s.status === 'failed' ? 'var(--color-danger)' : 'var(--color-primary)';
+        if (fill) { fill.style.width = (s.progress || 0) + '%'; fill.style.background = statusColor; }
+        if (statusEl) statusEl.textContent = s.status || 'running';
+        if (stepEl) stepEl.textContent = 'Step: ' + (s.current_step || '—') + ' · ' + (s.progress || 0) + '%';
+
+        // Add step actions
+        var step = s.current_step || 'plan';
+        if (step !== lastStep) {
+          var stepLabels = { plan: 'Planning', search: 'Searching', fetch: 'Browsing', extract: 'Extracting', synthesize: 'Synthesizing', save: 'Saving', complete: 'Complete' };
+          var actionEl = document.createElement('div');
+          actionEl.className = 'lrp-action lrp-action-done';
+          actionEl.innerHTML = '<div class="lrp-action-dot"></div><span>' + (stepLabels[step] || step) + '</span>';
+          actionsEl.appendChild(actionEl);
+          lastStep = step;
+        }
+
+        if (s.status === 'completed') {
+          var doneHtml = '<div class="lrp-done">Research complete! ' + (s.sources_saved || 0) + ' new sources, ' + (s.sources_updated || 0) + ' updated.</div>';
+          doneHtml += '<div class="lrp-actions-row"><a href="/app/sources?project=' + (pid || '') + '" class="btn btn-primary btn-sm">View Sources</a> <a href="/app/research-sessions?project=' + (pid || '') + '" class="btn btn-ghost btn-sm">Session Details</a></div>';
+          panel.innerHTML += doneHtml;
+          // Refresh the page to show new sources
+          setTimeout(function() { window.location.reload(); }, 3000);
+          return;
+        }
+        if (s.status === 'failed') {
+          panel.querySelector('.lrp-status').textContent = 'Failed: ' + (s.error || 'Unknown error');
+          return;
+        }
+        setTimeout(poll, 4000);
+      }).catch(function() { setTimeout(poll, 5000); });
+    };
+    setTimeout(poll, 3000);
+  }
+
+  // Start Research button in the modal — dispatches with all customizations
+  // (delegated: the research panel hydrates client-side on static shells)
+  document.addEventListener('click', function(e) {
+    var t = e.target && e.target.closest ? e.target.closest('#rrm-start') : null;
+    if (!t) return;
+    startResearch({});
+  });
+
+  // === Sources Curator ===
+  // A lightweight alternative to the full Deep Research pipeline: search → dedup → save.
+  // Skips fetch/extract/synthesize entirely. Great for quickly populating the source
+  // library before deciding which sources to deep-dive into.
+  var curateBtn = document.getElementById('curate-sources-btn');
+  var curatorQueryInput = document.getElementById('curator-query');
+  var curatorMaxSourcesInput = document.getElementById('curator-max-sources');
+  var curatorIncludeLibInput = document.getElementById('curator-include-lib');
+  var curatorSummary = document.getElementById('curator-summary');
+
+  function clampMax(v) {
+    var n = parseInt(v, 10);
+    if (isNaN(n) || n < 1) n = 1;
+    if (n > 30) n = 30;
+    return n;
+  }
+
+  function renderCuratorSummary(summary) {
+    // Fleet hydration: re-resolve at call time (the curator card hydrates late on shells)
+    curatorSummary = document.getElementById('curator-summary') || curatorSummary;
+    if (!curatorSummary) return;
+    if (!summary) { curatorSummary.hidden = true; curatorSummary.innerHTML = ''; return; }
+    curatorSummary.hidden = false;
+    var saved = summary.savedCount || 0;
+    var updated = summary.updatedCount || 0;
+    var skipped = summary.skippedCount || 0;
+    var sources = summary.sources || [];
+    curatorSummary.innerHTML =
+      '<div class="cs-stats">' +
+        '<span class="cs-stat cs-stat-new"><strong>' + saved + '</strong> new</span>' +
+        '<span class="cs-stat cs-stat-updated"><strong>' + updated + '</strong> updated</span>' +
+        '<span class="cs-stat cs-stat-skipped"><strong>' + skipped + '</strong> skipped</span>' +
+      '</div>' +
+      (sources.length > 0
+        ? '<details class="cs-sources-details" open><summary>View ' + sources.length + ' curated sources</summary><ul class="cs-sources-list">' +
+            sources.slice(0, 30).map(function(s) {
+              var statusClass = s.status === 'updated' ? 'cs-source-updated' : 'cs-source-new';
+              var link = s.url ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener" class="cs-source-link">Open</a>' : '<span class="cs-source-nolink">No URL</span>';
+              return '<li class="cs-source ' + statusClass + '"><span class="cs-source-status">' + (s.status === 'updated' ? 'updated' : 'new') + '</span><span class="cs-source-title">' + escapeHtml(s.title || '') + '</span>' + link + '</li>';
+            }).join('') +
+            '</ul></details>'
+        : '');
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+  }
+
+  // Fleet hydration: the curator card renders client-side on static shells, so
+  // the handler lives in a named function and is wired by delegation below.
+  async function runCurator(btn) {
+    // Re-resolve the curator inputs at call time (parse-time refs are null on shells)
+    var curatorQueryInput = document.getElementById('curator-query');
+    var curatorMaxSourcesInput = document.getElementById('curator-max-sources');
+    var curatorIncludeLibInput = document.getElementById('curator-include-lib');
+    var projectId = btn.dataset.projectId;
+    var query = ((curatorQueryInput?.value || '').trim());
+    if (!query) {
+      window.rf?.toast('Enter a search query first', 'warning');
+      if (curatorQueryInput) curatorQueryInput.focus();
+      return;
+    }
+    var maxSources = clampMax(curatorMaxSourcesInput?.value || '15');
+    var includeLib = curatorIncludeLibInput?.checked !== false;
+
+    btn.disabled = true;
+    var originalBtnHtml = btn.innerHTML;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Curating...';
+
+    if (curatorSummary) { curatorSummary.hidden = true; curatorSummary.innerHTML = ''; }
+
+    var trace = window.rf?.agentTrace('curator-trace', {});
+    if (!trace) {
+      // Fleet hydration fallback (static shell): the AgentTrace component script
+      // ships only where the component is server-rendered. Run WITHOUT live
+      // trace updates rather than failing — the summary still renders.
+      trace = { addStep: function() {}, setOutput: function() {}, setStatus: function() {} };
+    }
+
+    var finalSummary = null;
+
+    try {
+      var res = await fetch('/api/ai/stream', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          agent: 'research',
+          message: query,
+          projectId: projectId,
+          deepResearch: true,
+          mode: 'curate',
+          title: 'Curation: ' + query.slice(0, 70),
+          searchDepth: 'standard',
+          maxSources: maxSources,
+          includeLib: includeLib,
+        })
+      });
+      if (!res.ok) {
+        var errText = await res.text();
+        throw new Error('HTTP ' + res.status + ': ' + errText);
+      }
+      var reader = res.body?.getReader();
+      if (!reader) throw new Error('No response body');
+      var decoder = new TextDecoder();
+      var buffer = '';
+      while (true) {
+        var chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        var events = buffer.split('\n\n');
+        buffer = events.pop() || '';
+        for (var i = 0; i < events.length; i++) {
+          var lines = events[i].split('\n');
+          var event = 'message';
+          var data = '';
+          for (var j = 0; j < lines.length; j++) {
+            if (lines[j].startsWith('event: ')) event = lines[j].slice(7).trim();
+            else if (lines[j].startsWith('data: ')) data += lines[j].slice(6);
+          }
+          if (!data) continue;
+          try {
+            var parsed = JSON.parse(data);
+            if (event === 'complete') {
+              trace.addStep('complete', { step: 'Curation complete!', progress: 100 });
+              trace.setOutput(parsed.content || ('Curation complete. Saved ' + (parsed.savedCount || 0) + ' new, updated ' + (parsed.updatedCount || 0) + ', skipped ' + (parsed.skippedCount || 0) + '.'));
+              trace.setStatus('done');
+              finalSummary = {
+                savedCount: parsed.savedCount || 0,
+                updatedCount: parsed.updatedCount || 0,
+                skippedCount: parsed.skippedCount || 0,
+                sources: parsed.sources || [],
+              };
+              renderCuratorSummary(finalSummary);
+              window.rf?.toast('Curation complete! Saved ' + (parsed.savedCount || 0) + ' new sources.', 'success');
+            } else if (event === 'error') {
+              trace.addStep('error', { step: 'Error: ' + (parsed.message || 'Unknown'), progress: 100 });
+              trace.setStatus('error');
+              window.rf?.toast('Curation failed: ' + (parsed.message || 'Unknown'), 'error');
+            } else {
+              trace.addStep(event, parsed);
+            }
+          } catch (e) { /* ignore malformed SSE events */ }
+        }
+      }
+    } catch (err) {
+      trace?.addStep('error', { step: 'Network error: ' + err.message, progress: 100 });
+      trace?.setStatus('error');
+      window.rf?.toast('Curation failed: ' + err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+    }
+  }
+
+  // Wire the curator by delegation (fires for hydrated panels too)
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#curate-sources-btn') : null;
+    if (!btn) return;
+    runCurator(btn);
+  });
+
+  // Allow Enter in the curator query input to trigger curation (delegated).
+  document.addEventListener('keydown', function(e) {
+    if (!e.target || e.target.id !== 'curator-query') return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      var btn = document.getElementById('curate-sources-btn');
+      if (btn) runCurator(btn);
+    }
+  });
+
+  // Clamp the max-sources input on blur (delegated).
+  document.addEventListener('focusout', function(e) {
+    if (!e.target || e.target.id !== 'curator-max-sources') return;
+    e.target.value = clampMax(e.target.value);
+  });
+
+  // === Check URL for session resume params ===
+  // When resuming, skip the modal and immediately start the research with
+  // default customizations + the resumed session ID. Runs at parse (Node tier)
+  // AND again on 'rf:step-refresh' (static shell — the research panel hydrates
+  // after this script, so the first pass finds no panel elements).
+  function checkResumeSession() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var sessionId = urlParams.get('session');
+    var sessionTitle = urlParams.get('title');
+    if (sessionId) {
+      var banner = document.getElementById('resume-banner');
+      var titleEl = document.getElementById('resume-title');
+      if (banner) banner.hidden = false;
+      if (titleEl && sessionTitle) titleEl.textContent = sessionTitle;
+      if (rrmTitleInput && sessionTitle) rrmTitleInput.value = sessionTitle;
+      pendingSessionId = sessionId;
+      setTimeout(function() {
+        if (runResearchBtn && !runResearchBtn.disabled) {
+          startResearch({ sessionId: sessionId, title: sessionTitle || undefined });
+        }
+      }, 800);
+    }
+  }
+  checkResumeSession();
+
+  // === Run in Background — REMOVED ===
+  // The "Run in Background" button has been removed. All research now
+  // automatically runs in the background via /api/ai/research/run (called
+  // from startResearch). The user no longer needs to choose between
+  // foreground and background — every research run is background-capable
+  // and the user can leave the page while it runs.
+
+  // === Share proposal === (delegated — hydrated panels fire too)
+  document.addEventListener('click', function(e) {
+    if (!(e.target && e.target.closest && e.target.closest('#share-proposal-btn'))) return;
+    window.rf?.toast('Proposal share link generated', 'success');
+  });
+
+  // === Run editing agent === (delegated — hydrated panels fire too)
+  document.addEventListener('click', async function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('#run-editing-btn') : null;
+    if (!btn) return;
+    var projectId = btn.dataset.projectId;
+    btn.disabled = true; btn.textContent = 'Running...';
+    window.rf?.loading(true);
+    try {
+      var res = await fetch('/api/ai/chat', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ agent: 'editing', projectId: projectId, message: 'Run a grammar and style check on the current project.' })
+      });
+      var data = await res.json();
+      window.rf?.loading(false);
+      if (data.ok) {
+        window.rf?.toast('Editing agent complete', 'success');
+      } else {
+        window.rf?.toast('Editing agent failed', 'error');
+      }
+    } catch (e) { window.rf?.loading(false); window.rf?.toast('Network error', 'error'); }
+    btn.disabled = false; btn.textContent = 'Run Editing Agent';
+  });
+</script>   <script>window.__SHELL_PATTERN__ = "/app/steps/:param";window.__SHELL_ROUTE__ = "/app/steps/[step]";</script>
